@@ -1,0 +1,40 @@
+[PASS] Field gradient analytic vs FD: rel err 2.45e-11
+[PASS] Field is curl-free (dBx/dz = dBz/dx): rel err 2.14e-11
+[PASS] Cube field model (2^3 dipoles) vs exact block, >=25 mm: max err 0.15% (single dipole 6.59%); k=1 d=15mm B=472.7mT exact=331.9mT; k=1 d=25mm B=102.1mT exact=95.8mT; k=1 d=40mm B=24.9mT exact=24.7mT; k=2 d=15mm B=311.0mT exact=331.9mT; k=2 d=25mm B=95.9mT exact=95.8mT; k=2 d=40mm B=24.7mT exact=24.7mT
+[PASS] Cube field model off-axis vs converged 20^3 integration: rel err 0.02%, 0.03%, 0.17% at (15,0.5), (-25,1), (8,-12) mm
+[PASS] Nodal forces = -dU/dx (elastic+magnetic torque/force+gravity): rel err 1.48e-09
+[PASS] Dipole torque tau = m x B (= d(m.B)/d angle): tau=1.122e-09 N m, FD=1.122e-09
+[PASS] Rest ring is force-free: max |F| 4.94e-18 N
+[PASS] Bending restores preferred ring curvature: U(flattened 20%)=1.22e-09 J
+[PASS] Magnetization fixed in material frame: dipole rotation 0.700000..0.700000 rad for body rotation 0.7
+[PASS] Net moment of curled robot (Hu et al. Fig.1 C-shape ~62 uA m^2): |M_net| = 63.4 uA m^2
+[PASS] Static contact, gravity only: sum Fn = weight: sum Fn=18.433 uN, weight=18.433 uN, err 0.00%
+[PASS] Static contact: no penetration, no jitter/drift at rest: penetration 0.00 nm, x range over 0.2 s 0.033 nm, contacts 3
+[PASS] Gravity-only shape: elastic sag only, no collapse: curvature err 17.5% (sag scale 12*rho*g*R^3/(E*h^2) = 18.1%), R_fit/R0 0.901, radial rms 12.5%
+[PASS] Static contact with magnet: sum Fn = weight + magnetic load, at rest: Fn=73.08 uN, W+Fmag=73.08 uN (4.0x weight), x range 0.18 nm
+[PASS] Rolling over 4 magnet turns, magnet in place (>=3 body revolutions): body rotation 4.16 rev, magnet 4.00 rev
+[PASS] Rolling, not sliding (measured contact slip < 10% of path): contact slip 0.239 mm over path 20.73 mm -> slip ratio 0.012
+[PASS] Rolling kinematics: distance per body revolution = rolled perimeter: |dx|/(L*rev) = 1.036 (sheet length 1.000, convex hull incl. end gap 1.059)
+[PASS] Robot keeps its circular shape while rolling (no collapse): radial rms from best-fit circle mean 6.5% / max 9.9% of R0; joint-curvature error mean 14.6% / max 26.9% (limits: mean < gravity sag scale 18%, max < 30% fixed; sag scale under magnetic load 72%); min COM height 0.579 mm (R0 0.624 mm); end gap 1.74 h (ends stay apart: magnetization programmed for the rest arc)
+[PASS] Progress every magnet rotation (same direction): dx per turn [mm]: -4.02, -3.98, -3.99, -3.95
+[PASS] Magnet CW -> field CCW -> robot rolls CCW, to -x: dtheta 4.16 rev, dx -15.96 mm
+[PASS] M_net follows B (lag bounded): lag mean -0.5 deg, max |lag| 4.7 deg
+[PASS] Performance (>= 0.8x real time at defaults): 571,610 physics steps/s at dt=3.00 us (1.71x real time, numba=True)
+[PASS] Stiffer sheet (E=50 kPa): less deformation, still rolls: curvature err 7.3% vs 14.6% at 8.45 kPa, dtheta 1.05 rev, slip ratio 0.006
+[PASS] Reversed magnet rotation reverses rolling: dx 7.89 mm, dtheta -2.09 rev, slip 0.009
+[PASS] Frictionless substrate: spins without rolling (contact slides, slip ratio > 0.8): dtheta 1.52 rev, slip ratio 0.98 (info: net dx 184.7 mm is frictionless sliding under the lateral magnetic force; not asserted)
+[PASS] Lower friction -> more slip (mu 1.0 / 0.3 / 0): slip ratio 0.012 / 0.406 / 0.983
+[PASS] Timestep convergence (dt 3.00 us vs half): dx -8.008 vs -8.008 mm
+[PASS] Resolution convergence (n = 16 / 24 / 36): dx -8.118 / -8.008 / -7.981 mm
+[PASS] UI parameters reach the solver: mu, depth, Br, E, omega, angle, L, h, w
+[PASS] Depth changes magnetic load: Fn at 30 mm 180.8 uN vs 50 mm 41.4 uN
+[PASS] Ramped slider moves to extremes: stable, no launch, back in contact: max COM height 0.816 mm (R0 0.624 mm; the peak is the physical snap-over hop when Br is switched back on with M_net misaligned: magnetic torque ~100x the gravity torque)
+[PASS] Paused magnet edits reach the solver: depth, Br, angle applied; robot re-settled at rest
+[PASS] Geometry slider rebuild keeps robot pose (L 3.7 -> 4.0 mm, incl. mid-roll): max shift 22.2 um, max rotation 0.53 deg (re-settling in the new shape)
+[PASS] Sustained rolling, magnet in place: 12 consecutive magnet turns (defaults): body 12.32 rev, dx -47.4 mm, slip 0.011; per turn -4.02..-3.91 mm
+[PASS] Sensitivity: mu = 0.6 stalls at the friction limit (physical, see README sweep): stall at x = -22.8 mm; after 8 s slip ratio 0.63
+[PASS] Friction boundary: mu = 0.7 rolls in place 12 turns (stall boundary 0.6 < mu* < 0.7 at 40 mm): dx -47.1 mm, slip 0.021; per turn -4.01..-3.85 mm
+[PASS] Operator-assisted experiment (magnet x follows robot, not a design-doc setup): 12 turns: body 11.51 rev, dx -44.5 mm, slip ratio 0.017, |dx|/(L*rev) 1.046
+[PASS] History memory is bounded (thinned 2x at cap, newest kept): 253 samples stored for 1.5 s at cap 500
+[PASS] GUI controls drive the solver (debounce, ramps, paused edits, follow, reset): L 3.7 -> 4.5 mm after drag, depth 30 mm, follow tracks robot, reset t=0.005 s
+39/39 tests passed in 80.4 s

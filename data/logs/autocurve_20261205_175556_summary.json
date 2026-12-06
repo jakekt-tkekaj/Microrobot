@@ -1,0 +1,54 @@
+{
+ "summary": {
+  "stamp": "20261205_175556",
+  "aborted": "STOPPED: strip lost",
+  "steer_fit": [
+   -0.6112598113723554,
+   74.7346367809286
+  ],
+  "steer_n": 8,
+  "curves": [],
+  "nav": [
+   {
+    "label": "home",
+    "goal": [
+     -1.0,
+     8.0
+    ],
+    "final_err_mm": null,
+    "legs": 1
+   }
+  ]
+ },
+ "raw": {
+  "heading_map": [],
+  "curves": [],
+  "nav": [
+   {
+    "label": "home",
+    "goal": [
+     -1.0,
+     8.0
+    ],
+    "final_err_mm": null,
+    "legs": 1,
+    "detail": [
+     {
+      "leg": 1,
+      "start": [
+       -2.6842091420907086,
+       3.1765432202389947
+      ],
+      "end": [
+       -1.9615071924575807,
+       2.345504610582738
+      ],
+      "yaw": -158.2,
+      "dir": -1,
+      "err_after": 5.74
+     }
+    ]
+   }
+  ]
+ }
+}

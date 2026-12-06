@@ -1,0 +1,3 @@
+name,test,axis,direction,depth_mm,strip_id,tracker_csv,input_csv,sensor_csv,notes
+cal1,cal,pitch,up+down,,,,input_20261205_165543.csv,data/StraightLineTest1_infineon.csv,pitch rate calibration: up 0.688 rev/s down 0.711 rev/s
+cal2,cal,pitch,up+down,,,,input_20261205_171536.csv,data/StraightLineTest2_infineon.csv,sensor at 23.21 mm: up 0.670 down 0.723 rev/s; peaks 88/45 mT vs model 117/59 (Br 1.45)

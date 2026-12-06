@@ -1,0 +1,22 @@
+{
+  "top": {
+    "mm_per_px": 0.0473593370648509,
+    "origin": [
+      699,
+      362
+    ],
+    "ground": null,
+    "roi": null,
+    "t_robot": 0.45,
+    "t_magnet": 0.8
+  },
+  "side": {
+    "mm_per_px": null,
+    "origin": null,
+    "ground": null,
+    "roi": null,
+    "t_robot": 0.45,
+    "t_magnet": 0.8
+  },
+  "mode": "top"
+}
