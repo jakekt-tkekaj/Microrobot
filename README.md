@@ -1,5 +1,7 @@
 # Microrobot
 
+> **Taking over? Start with [`HANDOFF.md`](HANDOFF.md):** status, the 6 Dec bench plan, and what to do next.
+
 Website URL: https://jakekt-tkekaj.github.io/Microrobot/ME491Website.html
 
 ME 491 (Fall 2026, Prof. Tianlu Wang), Topic 1: millimetre-scale magnetic soft robot (Hu et al., *Nature* 2018).

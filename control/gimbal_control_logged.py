@@ -37,7 +37,9 @@ ap.add_argument("--name", default="", help="test label added to the log file nam
 ap.add_argument("--pitch-speed", type=int, default=75,
                 help="pitch speed, %% of full; needs gimbal_firmware_v2 unless 75. The rev/s defaults above are for 75 %%: "
                      "at other speeds re-run hall_calibration.py and pass --pitch-rate-up/--pitch-rate-down")
-ap.add_argument("--logdir", default=os.path.expanduser("~/Desktop/UHM/Spring 2026/ME 481/ME491_vision/logs"))
+_owen = os.path.expanduser("~/Desktop/UHM/Spring 2026/ME 481/ME491_vision/logs")
+_repo = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "vision", "logs")
+ap.add_argument("--logdir", default=_owen if os.path.isdir(_owen) else _repo)
 args = ap.parse_args()
 
 _ports = sorted(glob.glob("/dev/cu.usbmodem*"))

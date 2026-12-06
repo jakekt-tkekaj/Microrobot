@@ -12,9 +12,14 @@ import csv, json, os, subprocess, sys, tempfile
 import cv2
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-LOGS = os.path.join(HERE, "..", "..", "..", "logs")
+# Works in both layouts: the Microrobot repo (simulator_web/ next to vision/ and data/logs/) and the
+# original working folder (ME491_vision/sim/web, logs and settings.json three levels up).
+_UP2, _UP3 = os.path.join(HERE, "..", ".."), os.path.join(HERE, "..", "..", "..")
+_LOG_DIRS = [os.path.join(_UP2, "vision", "logs"), os.path.join(_UP2, "data", "logs"), os.path.join(_UP3, "logs")]
+LOGS = next((d for d in _LOG_DIRS if os.path.isdir(d)), _LOG_DIRS[-1])
 OUT = os.path.join(HERE, "..", "data")
-S = json.load(open(os.path.join(HERE, "..", "..", "..", "settings.json")))["top"]
+_SET = [os.path.join(_UP2, "vision", "settings.json"), os.path.join(_UP3, "settings.json")]
+S = json.load(open(next((f for f in _SET if os.path.isfile(f)), _SET[-1])))["top"]
 MMPX, (OX, OY) = S["mm_per_px"], S["origin"]
 HALF = 360
 
