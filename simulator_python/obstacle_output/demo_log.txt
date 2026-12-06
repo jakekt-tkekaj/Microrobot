@@ -1,0 +1,17 @@
+tumbler {"success": true, "t_on_top": 1.0589399999999913, "t_over": 2.4175800000000462, "x_end_mm": 12.095}
+ring {"success": false, "t_on_top": null, "t_over": null, "x_end_mm": -3.679}
+sweep {'robot': 'tumbler', 'h_mm': 0.5, 'h_over_t': 2.7, 'success': True, 't_on_top': 0.9790199999999936, 't_over': 2.297700000000023}
+sweep {'robot': 'tumbler', 'h_mm': 1.0, 'h_over_t': 5.4, 'success': True, 't_on_top': 0.998999999999993, 't_over': 2.317680000000027}
+sweep {'robot': 'tumbler', 'h_mm': 1.5, 'h_over_t': 8.1, 'success': True, 't_on_top': 1.0189799999999924, 't_over': 2.3576400000000346}
+sweep {'robot': 'tumbler', 'h_mm': 1.9, 'h_over_t': 10.3, 'success': True, 't_on_top': 1.0589399999999913, 't_over': 2.4175800000000462}
+sweep {'robot': 'tumbler', 'h_mm': 2.5, 'h_over_t': 13.5, 'success': True, 't_on_top': 1.1188799999999897, 't_over': 2.477520000000058}
+sweep {'robot': 'tumbler', 'h_mm': 3.0, 'h_over_t': 16.2, 'success': True, 't_on_top': 1.858139999999969, 't_over': 3.2167800000002016}
+sweep {'robot': 'tumbler', 'h_mm': 3.5, 'h_over_t': 18.9, 'success': False, 't_on_top': None, 't_over': None}
+sweep {'robot': 'ring', 'h_mm': 0.5, 'h_over_t': 2.7, 'success': True, 't_on_top': 1.7782199999999713, 't_over': 4.2557400000004035}
+sweep {'robot': 'ring', 'h_mm': 1.0, 'h_over_t': 5.4, 'success': False, 't_on_top': None, 't_over': None}
+sweep {'robot': 'ring', 'h_mm': 1.5, 'h_over_t': 8.1, 'success': False, 't_on_top': None, 't_over': None}
+sweep {'robot': 'ring', 'h_mm': 1.9, 'h_over_t': 10.3, 'success': False, 't_on_top': None, 't_over': None}
+sweep {'robot': 'ring', 'h_mm': 2.5, 'h_over_t': 13.5, 'success': False, 't_on_top': None, 't_over': None}
+sweep {'robot': 'ring', 'h_mm': 3.0, 'h_over_t': 16.2, 'success': False, 't_on_top': None, 't_over': None}
+sweep {'robot': 'ring', 'h_mm': 3.5, 'h_over_t': 18.9, 'success': False, 't_on_top': None, 't_over': None}
+outputs in /Users/owenbramley/Desktop/UHM/Spring 2026/ME 481/ME491_vision/sim/obstacle_output

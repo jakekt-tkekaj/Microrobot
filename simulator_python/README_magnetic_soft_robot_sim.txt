@@ -254,3 +254,38 @@ Numerics / UI
   - Fixed 16 x 9.2 in figure; panels scale with the window but very small screens get cramped.
   - Video/pose mapping: history/CSV log COM, orientation, tracked material points, magnet pose and contact
     data on a 1 ms grid; field_on_grid() can generate a dipole plot from a measured magnet pose.
+
+
+9. OBSTACLE STUDY (added 2026-12-06; simulation only, rubric "h >= 10 t")
+--------------------------------------------------------------------------
+Model change: the ground can now include a rigid box obstacle on the substrate (parameters obs_x_mm,
+obs_w_mm, obs_h_mm; obs_h_mm = 0 = flat, the default). Contact is the same impulse/Coulomb law as
+before, applied along the normal of the nearest ground surface (signed distance to the union of
+the z < 0 half-space and the box; tangent = normal rotated -90 deg). With no obstacle the new code
+reduces exactly to the original plane contact: the validation suite is still 39/39.
+
+Run:  ../.venv/bin/python obstacle_study.py --demo   -> obstacle_output/ (film strip PNG, MP4 of both
+      robots, per-frame node positions .npz, obstacle_summary.json with the height sweep)
+
+Setup (all real-setup values): magnet rotating in place 38.48 mm below the surface at 0.68 rev/s
+(the gimbal's calibrated pitch speed, sense chosen so the robot moves +x), Br 1.10 T (Hall-measured
+field), mu 1.0 on floor and obstacle, robot starts 7 mm left of the magnet axis; obstacle: rigid box,
+left face 3 mm left of the axis, 6 mm long, height h.
+
+Result (pass = whole body on the top face, then back on the substrate beyond the far face):
+  robot                                            h = 0.5  1.0  1.5  1.9  2.5  3.0  3.5 mm
+  provided ring (Hu profile on 340 deg arc,         pass  FAIL FAIL FAIL FAIL FAIL FAIL
+    L 3.7 mm, t 185 um)
+  same sheet re-magnetised: straight, uniform       pass  pass pass pass pass pass FAIL
+    axial M (beta 0, arc 1 deg) -> tumbles
+  h = 1.9 mm = 10.3 t: on the top face at 1.06 s, over and down at 2.42 s (demo case).
+Why: the ring rolls (stride = its 3.9 mm circumference, radius 0.62 mm) and cannot climb a step much
+higher than its radius; it stalls against the wall, pulled toward the magnet axis. The straight
+sheet tumbles end over end (stride L = 3.7 mm per half magnet turn): its free end swings up to L
+above the pivot and lands on any step lower than about L (fails at 3.5 mm ~ 0.95 L).
+Numerical checks (demo case): dt 3 -> 1.5 us, n_seg 24 -> 36, mag_sub 2 -> 3 change the on-top and
+over times by <= 3 ms and the end position by <= 0.04 mm; no node penetrates the ground.
+Achievable with the supplied setup? The actuation, yes: it is the gimbal's own in-place pitch
+rotation at the measured speed and depth. The robot, not as supplied: it needs the sheet magnetised
+straight along its length (re-magnetise flat in a uniform field instead of wrapped on the Hu
+template), so it is a design proposal, not a test we can run with the provided sample.

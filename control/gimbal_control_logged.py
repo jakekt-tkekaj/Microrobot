@@ -34,6 +34,9 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--pitch-rate-up", type=float, default=244.0, help="UP pitch speed, deg/s (mean of 2 Hall calibrations)")
 ap.add_argument("--pitch-rate-down", type=float, default=258.0, help="DOWN pitch speed, deg/s (mean of 2 Hall calibrations)")
 ap.add_argument("--name", default="", help="test label added to the log file name, e.g. T1_up_d40_r1")
+ap.add_argument("--pitch-speed", type=int, default=75,
+                help="pitch speed, %% of full; needs gimbal_firmware_v2 unless 75. The rev/s defaults above are for 75 %%: "
+                     "at other speeds re-run hall_calibration.py and pass --pitch-rate-up/--pitch-rate-down")
 ap.add_argument("--logdir", default=os.path.expanduser("~/Desktop/UHM/Spring 2026/ME 481/ME491_vision/logs"))
 args = ap.parse_args()
 
@@ -44,9 +47,15 @@ ARDUINO_PORT = _ports[0]
 print(f"Using Arduino on {ARDUINO_PORT}")
 arduino = serial.Serial(ARDUINO_PORT, 115200, timeout=0)
 time.sleep(2)            # Uno resets when the port opens
+arduino.reset_input_buffer()
+arduino.write(f"S{args.pitch_speed:03d}\n".encode("ascii"))     # v2 firmware replies "SPEED x.xx"; v1 ignores it
+time.sleep(0.3)
+_reply = arduino.read(arduino.in_waiting or 0).decode("ascii", "replace").strip()
+print(f"pitch speed {args.pitch_speed}%: board says {_reply or 'nothing (v1 firmware: speed stays 75%)'}")
 
 os.makedirs(args.logdir, exist_ok=True)
-tag = ("_" + "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in args.name)) if args.name else ""
+tag = (f"_s{args.pitch_speed:03d}" if args.pitch_speed != 75 else "") + \
+      (("_" + "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in args.name)) if args.name else "")
 log_path = os.path.join(args.logdir, time.strftime("input_%Y%m%d_%H%M%S") + tag + ".csv")
 log_f = open(log_path, "w", newline="")
 log = csv.writer(log_f)

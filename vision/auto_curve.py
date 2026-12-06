@@ -36,7 +36,7 @@ import cv2
 import numpy as np
 
 import strip_tracker as st
-from auto_roll import RollModel, HERE
+from auto_roll import RollModel, HERE, set_pitch_speed
 
 YAW_RATE = 45.0                    # deg/s, gimbal_control.py
 YAW_HALF = 135.0                   # 270-deg positional servo, firmware clamps 0..270 around a 135 start
@@ -55,6 +55,7 @@ class Keys:
             import serial
             self.ser = serial.Serial(sorted(glob.glob("/dev/cu.usbmodem*"))[0], 115200, timeout=0)
             time.sleep(2.0)
+            set_pitch_speed(self.ser, 75)          # the steering work uses the calibrated 75 % speed
         self.yaw = 0.0                                  # integrated commanded yaw, deg (RIGHT = +)
         self.alive = True
         self.t = threading.Thread(target=self._loop, daemon=True)

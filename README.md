@@ -20,7 +20,7 @@ link due **12/15, 23:59 HST**. The requirements are in `docs/prj_description.pdf
 | `ME491Website.html` | The current website (served by GitHub Pages at the URL above). |
 | `simulator_python/` | The physics simulator (Python, numba). Its README covers the model, equations, parameters and validation; `sim_output/test_report.txt` is the validation run. `compare_real.py` runs it at the real setup; `compare_results/` holds the outputs. |
 | `vision/` | OpenCV top/side-view tracker and the closed-loop controllers, with their own README. Calibration and learned models are in the `.json` files. |
-| `control/` | Keyboard gimbal control (`gimbal_control.py`), a logging version (`gimbal_control_logged.py`), and the Arduino firmware (`arduino/gimbal_firmware.ino`). |
+| `control/` | Keyboard gimbal control (`gimbal_control.py`), a logging version (`gimbal_control_logged.py`), and the Arduino firmware: `arduino/gimbal_firmware.ino` (original) and `arduino/gimbal_firmware_v2/` (adds a run-time pitch speed command, `Snnn`). |
 | `data/infineon/` | TLE493D-W2B6 Hall sensor exports (';'-separated, about 990 Hz, no per-sample timestamps). |
 | `data/logs/` | Every run log as CSV/JSON (see "Data guide"). |
 | `data/videos/experiment/` | Real camera recordings with the tracking overlay. |
@@ -109,17 +109,20 @@ python compare_real.py                       # mm per turn at the real setup
    - the stated assumptions and operating limits, with simulated results kept separate from experimental ones
 
    **Suggested route:** port the model to JavaScript. It is 24 rigid segments with point dipoles on the joints, the cube magnet as 2³ sub-dipoles with an analytic gradient, semi-implicit Euler at 3 µs steps, and impulse contact with Coulomb friction. The kernels are `place_sources`, `field_grad`, `compute_forces` and `run_steps` in `simulator_python/magnetic_soft_robot_sim.py`. The model is planar (x-z), so the 3D view can extrude the chain by width w, and yaw can rotate the rolling plane. Check the port against `python magnetic_soft_robot_sim.py --test`: about 4 mm per turn at 40 mm depth with the defaults, and 5.09 mm/turn with the real-setup parameters.
-2. **Obstacle traversal in simulation, h ≥ 10t.** With t = 185 µm, h must be **≥ 1.85 mm**. Show the full traversal, not just the end state. Report:
-   - the obstacle geometry and contact assumptions
-   - the magnetization profile and magnet-motion sequence
-   - whether our gimbal can produce it
-   This also needs a reproducible example on the website that shows h and t.
+2. **Obstacle traversal in simulation, h ≥ 10t. DONE in the Python simulator (12/06); the browser version is still to do.** See `simulator_python/README_magnetic_soft_robot_sim.txt` section 9 and `simulator_python/obstacle_output/` (film strip, MP4, frames .npz, summary).
+   - Setup: real values throughout (magnet 38.48 mm below, 0.68 rev/s, Br 1.10 T, μ 1).
+   - The provided ring robot climbs only 0.5 mm and stalls at 1.0 mm.
+   - The same sheet re-magnetised straight, with uniform axial magnetization, tumbles over **1.9 mm = 10.3 t**, and up to 3.0 mm.
+   - Numerically converged in dt, n_seg and mag_sub.
+   - Achievability: the actuation is the gimbal's own; the robot needs re-magnetising.
+   - Still to do: the website needs it as a reproducible example showing h and t. The `.npz` frames can drive a web animation directly.
 3. **Validation under ≥3 actuation conditions**, with quantitative errors. We have one condition, rolling at 38.5 mm. Planned: three pitch speeds or depths, steered-rolling curves, and **side-view sheet deformation** (the tracker's side mode gives curl and curvature κ(s)).
 4. **Website, 5 sections:** Design, Fabrication, Modeling & simulation, Experiments, Comparison.
    - It must start with an overview, team names and a photo or video.
    - Design needs labeled CAD or drawings with dimensions.
    - Fabrication must explain Hu et al. sample fabrication and magnetization with generated (not hand-drawn) schematics.
    - Include references, source code, design files, team contributions and an AI-use statement, and label AI-generated visuals.
-5. **Report package (12/15):** 8–10 page report, BOM, CAD, fabrication and assembly instructions, data (this repo), AI-use log with reflection.
+5. **Speed conditions (prediction ready):** `simulator_python/compare_results/speed_predictions.json`. The simulator predicts 5.0–5.4 mm per magnet turn with under 1% slip from 0.3 to 1.2 rev/s, so mm/s should scale with speed. The bench measures this tomorrow at 50/75/100 % pitch speed (`vision/BENCH_2026-12-06.md`).
+6. **Report package (12/15):** 8–10 page report, BOM, CAD, fabrication and assembly instructions, data (this repo), AI-use log with reflection.
 
 Note on repo size: `data/videos/` is about 190 MB (largest file 90 MB, under GitHub's 100 MB per-file limit). Use Git LFS, or leave out the synthetic-test videos, if pushes get slow.

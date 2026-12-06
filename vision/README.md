@@ -106,3 +106,13 @@ python ~/control/gimbal_control_logged.py --pitch-rate <deg/s>
 - **Unplugged or stuck camera.** If the camera stops sending frames or repeats the same frame for 2 s, the window shows a warning and the tracker reconnects to the camera.
 - **Robot detection.** Blobs larger than 8% of the frame are never taken as the robot.
 - **No lock.** Without a lock, the top view takes the most elongated dark blob as the strip, because the magnet is round or square.
+
+## Added 2026-12-06
+- `auto_curve.py`: hands-off steering run with the top camera. It does a steering map (rolling heading vs yaw), curves (UP + RIGHT/LEFT), and a waypoint square, using closed-loop point-to-point navigation.
+  - It keeps a keep-out circle round the magnet axis: within about 4 mm the strip is pulled onto the dark disc and lost.
+  - The steering model is `steer_model.json`, refit after every straight roll. Measured: heading = 86° − 1.05 × yaw.
+  - Yaw 0 = servo centre at each start (the firmware re-centres the 270° yaw servo when the port opens).
+- `auto_side.py`: side-view recorder. It logs the static shape at 8 magnet angles (45° steps), then rolls UP and DOWN at each `--speeds` value. Output: `logs/pose_side_*.csv`, `_segments.csv`, `.mp4`.
+- `--pitch-speed N` (percent of full servo speed) on `auto_roll.py` and `~/control/gimbal_control_logged.py`. It needs `~/Documents/Arduino/gimbal_firmware_v2` (adds the `Snnn\n` speed command). 75 % = the speed of every 12/05 calibration. Each speed keeps its own `roll_model_sNNN.json`.
+- `snap.py`: grabs one frame and saves `logs/snap.jpg` (a quick look at the rig).
+- `BENCH_2026-12-06.md`: the bench checklist.

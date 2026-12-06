@@ -40,10 +40,23 @@ C_OK = (90, 200, 90)
 
 
 # ----------------------------------------------------------------------------- actuator
+def set_pitch_speed(ser, pct):
+    """gimbal_firmware_v2 only: set the pitch speed to pct % of full ("Snnn\n"); returns the board's
+    reply ("SPEED 0.50") or None if there was none (old firmware ignores the command, speed stays 75 %)."""
+    ser.reset_input_buffer()
+    ser.write(f"S{int(round(pct)):03d}\n".encode("ascii"))
+    t_end, buf = time.time() + 0.8, b""
+    while time.time() < t_end:
+        buf += ser.read(ser.in_waiting or 1)
+        if b"SPEED" in buf and buf.endswith(b"\n"):
+            return buf.decode("ascii", "replace").strip().splitlines()[-1]
+    return None
+
+
 class Gimbal:
     """Sends the 4-key state at 50 Hz from a thread; pulses end on a timer, not on a camera frame."""
 
-    def __init__(self, port=None, dry=False):
+    def __init__(self, port=None, dry=False, speed_pct=75):
         self.dry = dry
         self.cmd = "0000"
         self.until = None
@@ -54,6 +67,9 @@ class Gimbal:
             port = port or sorted(glob.glob("/dev/cu.usbmodem*"))[0]
             self.ser = serial.Serial(port, 115200, timeout=0)
             time.sleep(2.0)                       # Uno resets when the port opens
+            self.speed_reply = set_pitch_speed(self.ser, speed_pct)
+            if self.speed_reply is None and speed_pct != 75:
+                raise SystemExit("the board did not confirm the pitch speed: flash control/arduino gimbal_firmware_v2 first")
         self.alive = True
         self.t = threading.Thread(target=self._loop, daemon=True)
         self.t.start()
@@ -185,6 +201,8 @@ def main():
     ap.add_argument("--cam", type=int, default=0)
     ap.add_argument("--sim", action="store_true", help="synthetic strip, no serial port")
     ap.add_argument("--reset-model", action="store_true")
+    ap.add_argument("--pitch-speed", type=int, default=75,
+                    help="pitch servo speed, %% of full (needs gimbal_firmware_v2 unless 75); each speed keeps its own model file")
     a = ap.parse_args()
 
     S = st.load_settings()
@@ -197,10 +215,16 @@ def main():
     global MODEL
     if a.sim:
         MODEL = HERE / "roll_model_sim.json"
+    elif a.pitch_speed != 75:
+        MODEL = HERE / f"roll_model_s{a.pitch_speed:03d}.json"     # 75 % keeps roll_model.json (the 12/05 sessions)
     if a.reset_model and MODEL.exists():
         MODEL.unlink()
     model = RollModel()
-    g = Gimbal(dry=a.sim)
+    base_model = HERE / "roll_model.json"
+    if model.dir is None and not a.sim and MODEL != base_model and base_model.exists():
+        d0 = json.loads(base_model.read_text()).get("dir")     # rolling line is the same at any speed
+        model.dir = None if d0 is None else np.array(d0)
+    g = Gimbal(dry=a.sim, speed_pct=a.pitch_speed)
     if a.sim:
         cap = SimPlant(g, view["mm_per_px"])
     else:
@@ -210,7 +234,7 @@ def main():
     tr = st.Tracker(25)
 
     st.LOGDIR.mkdir(exist_ok=True)
-    stamp = time.strftime("%Y%m%d_%H%M%S") + ("_sim" if a.sim else "")
+    stamp = time.strftime("%Y%m%d_%H%M%S") + ("_sim" if a.sim else "") + ("" if a.pitch_speed == 75 else f"_s{a.pitch_speed:03d}")
     flog = open(st.LOGDIR / f"autoroll_{stamp}_frames.csv", "w", newline="")
     fw = csv.writer(flog)
     fw.writerow(["wall_time", "t", "run", "phase", "cmd", "found", "x_mm", "y_mm", "s_mm", "target_mm"])

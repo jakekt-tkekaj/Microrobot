@@ -75,6 +75,9 @@ DEFAULTS = dict(
     tau_visc=1e-4,       # Kelvin-Voigt time of the elastomer [s] (loss tangent ~0.1 at ~150 Hz)
     x0_mm=0.0,           # initial robot x [mm]
     g=9.81,
+    obs_x_mm=0.0,        # rigid step obstacle (box on the substrate): left face x [mm]
+    obs_w_mm=0.0,        #   width along x [mm] (top surface length)
+    obs_h_mm=0.0,        #   height [mm]; 0 = no obstacle (flat substrate, the validated default)
 )
 RAMP_KEYS = {"depth_mm", "Br", "magnet_angle_deg", "magnet_x_mm", "omega_rev"}
 RAMP_T = 0.3                                     # [s] GUI magnet moves: like a hand-moved magnet   # magnet pose/strength: changed smoothly in the GUI
@@ -82,8 +85,8 @@ REBUILD_KEYS = {"L_mm", "w_mm", "h_um", "arc_deg", "beta_deg", "n_seg", "rho", "
 
 # packed parameter vector indices (passed to the compiled kernel)
 (I_DS, I_KS, I_KB, I_CS, I_CB, I_TURN0, I_H, I_KC, I_CC, I_G, I_MMAG,
- I_CX, I_CZ, I_CAIR, I_MU) = range(15)
-NP = 15
+ I_CX, I_CZ, I_CAIR, I_MU, I_OX0, I_OX1, I_OH) = range(18)
+NP = 18
 
 
 # ----------------------------------------------------------------------------- kernels
@@ -204,6 +207,30 @@ def compute_forces(x, v, P, psi, mvol, mass, sp, sm, F, Fm, tq, phi, om, il, T):
 
 
 @njit(cache=True, fastmath=True)
+def ground_sdf(px, pz, ox0, ox1, oh):
+    """Signed distance from (px, pz) to the solid ground = half-space z < 0 united with the box
+    [ox0, ox1] x [0, oh] (oh <= 0: no box), and the outward unit normal of the nearest surface."""
+    d, nx, nz = pz, 0.0, 1.0
+    if oh > 0.0:
+        cx = 0.5 * (ox0 + ox1); hx = 0.5 * (ox1 - ox0)
+        cz = 0.5 * oh; hz = 0.5 * oh
+        qx = abs(px - cx) - hx; qz = abs(pz - cz) - hz
+        sx = 1.0 if px >= cx else -1.0; sz = 1.0 if pz >= cz else -1.0
+        if qx > 0.0 or qz > 0.0:                 # outside the box
+            ax = qx if qx > 0.0 else 0.0; az = qz if qz > 0.0 else 0.0
+            db = math.sqrt(ax * ax + az * az)
+            bx = sx * ax / db; bz = sz * az / db
+        else:                                     # inside: push out through the nearest face
+            if qx > qz:
+                db = qx; bx = sx; bz = 0.0
+            else:
+                db = qz; bx = 0.0; bz = sz
+        if db < d:
+            d, nx, nz = db, bx, bz
+    return d, nx, nz
+
+
+@njit(cache=True, fastmath=True)
 def run_steps(x, v, alpha, omega, nsteps, dt, P, psi, mvol, mass, q,
               sp, sm, F, Fm, tq, phi, om, il, T, Fn, Ft, slip):
     """Advance nsteps of semi-implicit Euler + substrate contact impulses.
@@ -221,22 +248,29 @@ def run_steps(x, v, alpha, omega, nsteps, dt, P, psi, mvol, mass, q,
             m = mass[i]
             v[i, 0] += dt * F[i, 0] / m
             v[i, 1] += dt * F[i, 1] / m
-            # unilateral contact with z=0 plane (node = sheet centreline, radius h/2)
-            gap = x[i, 1] - hh
-            if gap + dt * v[i, 1] < 0.0:
+            # unilateral contact with the rigid ground: the z=0 plane, plus an optional box obstacle
+            # [OX0, OX1] x [0, OH] (signed distance of the union, normal n, tangent t = (n_z, -n_x)).
+            # With no obstacle this is exactly the original plane contact (n = (0, 1), t = (1, 0)).
+            d, nx, nz = ground_sdf(x[i, 0], x[i, 1], P[I_OX0], P[I_OX1], P[I_OH])
+            gap = d - hh
+            vn = v[i, 0] * nx + v[i, 1] * nz
+            if gap + dt * vn < 0.0:
                 vt = -gap / dt if gap >= 0.0 else -0.2 * gap / dt   # land exactly at gap 0
-                Pn = m * (vt - v[i, 1])
+                Pn = m * (vt - vn)
                 if Pn > 0.0:
-                    v[i, 1] = vt
-                    Pt = -m * v[i, 0]                     # impulse needed to stick
-                    if abs(Pt) <= mu * Pn:
-                        v[i, 0] = 0.0
-                    else:                                 # kinetic friction opposes slip
-                        Pt = -mu * Pn if v[i, 0] > 0.0 else mu * Pn
-                        v[i, 0] += Pt / m
+                    v[i, 0] += (vt - vn) * nx
+                    v[i, 1] += (vt - vn) * nz
+                    tx = nz; tz = -nx
+                    vs = v[i, 0] * tx + v[i, 1] * tz
+                    Pt = -m * vs                          # impulse needed to stick
+                    if abs(Pt) > mu * Pn:                 # kinetic friction opposes slip
+                        Pt = -mu * Pn if vs > 0.0 else mu * Pn
+                    v[i, 0] += Pt / m * tx
+                    v[i, 1] += Pt / m * tz
                     Fn[i] += Pn; Ft[i] += Pt
-                    slip[i] += abs(v[i, 0]) * dt
-                    sPn += Pn; sPv += Pn * abs(v[i, 0])
+                    vs = v[i, 0] * tx + v[i, 1] * tz
+                    slip[i] += abs(vs) * dt
+                    sPn += Pn; sPv += Pn * abs(vs)
         if sPn > 0.0:
             slip_c += sPv / sPn * dt
         for i in range(N):
@@ -294,6 +328,9 @@ class Sim:
         P[I_CZ] = -p["depth_mm"] * 1e-3
         P[I_CAIR] = 3 * math.pi * 1.8e-5 * w / (n + 1)    # Stokes drag in air (tiny)
         P[I_MU] = p["mu"]
+        P[I_OX0] = p["obs_x_mm"] * 1e-3
+        P[I_OX1] = (p["obs_x_mm"] + p["obs_w_mm"]) * 1e-3
+        P[I_OH] = p["obs_h_mm"] * 1e-3 if p["obs_w_mm"] > 0 else 0.0
         g1 = ((np.arange(k) + 0.5) / k - 0.5) * a
         self.q = np.array([[gx, gy, gz] for gx in g1 for gy in g1 for gz in g1])
         self.P = P
