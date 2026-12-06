@@ -41,7 +41,7 @@ Grading: `docs/prj_rubric.pdf`. Requirements: `docs/prj_description.pdf`.
 | Validation under ≥ 3 actuation conditions, with quantitative errors | **Missing.** One condition so far (0.68 rev/s at 38.5 mm). The 6 Dec bench fills this |
 | Side-view sheet deformation compared with the simulator | **Missing.** The 6 Dec bench records it (`auto_side.py`) |
 | Steered rolling demo | Steering map measured (5 Dec). Curves and the waypoint square **not run yet** (the strip got trapped on the magnet disc) |
-| Website with 5 sections (Design, Fabrication, Modeling & simulation, Experiments, Comparison) | **Started:** `ME491Website.html` exists and embeds the simulator. The rest still Needs the overview, team names, a photo/video, references, source, design files, contributions and an AI-use statement. AI-generated visuals must be labelled |
+| Website with 5 sections (Design, Fabrication, Modeling & simulation, Experiments, Comparison) | **Started:** `ME491Website.html` exists and embeds the simulator. The rest still needs the overview, team names, a photo/video, references, source, design files, contributions and an AI-use statement. AI-generated visuals must be labelled |
 | Fabrication + magnetization schematics (generated, not hand-drawn) | Missing |
 | Report, BOM, CAD, AI-use log | Missing (the testbed CAD is in `simulator_web/cad/`: `testbed.step`, `testbed.glb`) |
 
