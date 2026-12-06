@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Team PM³ · Magnetic Gimbal Microrobot</title>
 <style>
-:root{--bg:#17141E;--surf:#201c2a;--text:#E5E3DF;--mute:#a9a5b0;--gold:#E5B84B;--line:#383244;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#17141E;--surf:#201c2a;--text:#E5E3DF;--mute:#a9a5b0;--accent:#6cbca8;--line:#383244;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:64px;background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 Arial,Helvetica,sans-serif}
@@ -13,13 +13,13 @@ nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid
 nav b{margin-right:auto;font-size:18px}
 nav b sup{font-size:.6em}
 nav a{color:var(--text);text-decoration:none;font-size:14px;opacity:.8}
-nav a:hover{color:var(--gold);opacity:1}
+nav a:hover{color:var(--accent);opacity:1}
 header{max-width:860px;margin:auto;padding:76px 24px 36px;text-align:center}
-.tag{color:var(--gold);font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+.tag{color:var(--accent);font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
 h1{font-size:clamp(2rem,5vw,3.1rem);line-height:1.15;margin:12px 0 0}
 section{max-width:960px;margin:auto;padding:44px 24px}
 h2{font-size:1.9rem;margin:0 0 18px;color:var(--text)}
-h2::after{content:"";display:block;width:56px;height:3px;background:var(--gold);margin-top:8px}
+h2::after{content:"";display:block;width:56px;height:3px;background:var(--accent);margin-top:8px}
 h3{font-size:1.35rem;margin:28px 0 8px}
 p{margin:0 0 14px}
 b{color:#fff}
@@ -28,17 +28,13 @@ b{color:#fff}
 figure{margin:20px 0}
 figure img{width:100%;height:auto;display:block;border-radius:12px;border:1px solid var(--line)}
 figcaption{font-size:14px;color:var(--mute);margin-top:8px}
-.ph{aspect-ratio:16/9;border:2px dashed var(--gold);border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--gold);text-align:center;padding:16px}
-.sim{display:grid;gap:22px;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);margin-top:18px}
-@media(max-width:800px){.sim{grid-template-columns:1fr}}
-canvas{width:100%;height:auto;display:block;border-radius:12px;background:#100e16;border:1px solid var(--line);touch-action:none}
-label{display:block;font-size:14px;margin:14px 0 4px;color:var(--mute)}
-label span{float:right;color:var(--gold);font-variant-numeric:tabular-nums}
-input[type=range]{width:100%;accent-color:var(--gold)}
-button{background:var(--gold);color:var(--bg);border:0;border-radius:8px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer;margin:14px 8px 0 0}
-button.alt{background:transparent;color:var(--text);border:1px solid var(--line)}
-.read{font-size:14px;color:var(--mute);margin:14px 0 0;font-variant-numeric:tabular-nums}
-.read b{color:var(--gold)}
+.ph{aspect-ratio:16/9;border:2px dashed var(--accent);border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--accent);text-align:center;padding:16px}
+section.wide{max-width:1400px}
+.simframe{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#0d1117}
+.simframe iframe{display:block;width:100%;height:880px;border:0}
+@media(max-width:1100px){.simframe iframe{height:1500px}}
+.note{font-size:14px;color:var(--mute);margin-top:12px}
+.note a{color:var(--accent)}
 footer{text-align:center;color:var(--mute);font-size:14px;padding:40px 24px}
 </style>
 </head>
@@ -69,26 +65,13 @@ footer{text-align:center;color:var(--mute);font-size:14px;padding:40px 24px}
   <p>As the external field continuously changes direction, the robot’s curled configuration follows that changing field, producing a rotational motion. Because the robot maintains contact with the surface, this rotation is converted into forward or backward rolling through friction. Reversing the direction of the rotating magnetic field reverses the robot’s rolling direction, while changing the field’s orientation allows its trajectory to be controlled.</p>
 </section>
 
-<section id="simulation">
+<section id="simulation" class="wide">
   <h2>Simulation</h2>
-  <p>The purpose of this simulation is to help users better understand how changes in magnetic field and microrobot geometry affect the robot’s locomotion. Flatten or round the microrobot’s form and control the rotation of the cube to see how the field driven by the neodymium cube affects locomotion for a given form factor.</p>
-  <div class="card sim">
-    <canvas id="sim" width="720" height="420" aria-label="Side view of the cube and microrobot"></canvas>
-    <div>
-      <label>Microrobot form (flat → round) <span id="v-curl"></span></label>
-      <input id="i-curl" type="range" min="0" max="100" value="100">
-      <label>Cube angle <span id="v-ang"></span></label>
-      <input id="i-ang" type="range" min="0" max="359" value="0">
-      <label>Cube spin speed (+ CCW, − CW) <span id="v-spd"></span></label>
-      <input id="i-spd" type="range" min="-150" max="150" value="40">
-      <label>Field strength <span id="v-str"></span></label>
-      <input id="i-str" type="range" min="20" max="150" value="100">
-      <button id="b-spin"></button><button id="b-reset" class="alt">Reset</button>
-      <p class="read" id="r-state"></p>
-      <p class="read">Net moment: <b id="r-mu"></b> · Distance: <b id="r-dist"></b></p>
-    </div>
+  <p>The purpose of this simulation is to help users better understand how changes in the magnetic field and microrobot geometry affect the robot’s locomotion. It is a 3D model of our testbed: the two-axis gimbal spins the neodymium cube beneath a petri dish, and the simulated sheet robot rolls on top. Drive the gimbal with the on-screen controls or the arrow keys, change the magnet speed, depth, yaw and robot parameters, and replay logged runs from our rig next to the real camera video.</p>
+  <div class="simframe">
+    <iframe src="simulator_web/index.html" title="Interactive 3D simulation of the gimbal testbed and rolling microrobot" loading="lazy" allowfullscreen></iframe>
   </div>
-  <p class="read">Side view. The view follows the robot. Arrows on the sheet show its local magnetization; the gold arrows are the cube’s field. A simplified model for building intuition, not our exact hardware dynamics.</p>
+  <p class="note">Results in the simulator are model predictions, not measurements. It loads its 3D library from the internet, so it needs a connection. <a href="simulator_web/index.html" target="_blank" rel="noopener">Open the simulator in its own tab</a> for a larger view.</p>
 </section>
 
 <section id="hardware">
@@ -104,58 +87,6 @@ footer{text-align:center;color:var(--mute);font-size:14px;padding:40px 24px}
 
 <footer>Team PM³ · University of Hawai’i</footer>
 
-<script>
-const $=i=>document.getElementById(i),cv=$('sim'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
-const L=300,N=60,GY=260,TAU=Math.PI*2,GOLD='#E5B84B';
-const S={phi:0,x:0,th:0,spin:true,lag:0};
-const sC=$('i-curl'),sA=$('i-ang'),sS=$('i-spd'),sF=$('i-str');
-function lab(){$('v-curl').textContent=sC.value+'%';$('v-ang').textContent=Math.round(sA.value)+'°';$('v-spd').textContent=(sS.value/100).toFixed(2)+' rev/s';$('v-str').textContent=(sF.value/100).toFixed(2);$('b-spin').textContent=S.spin?'Pause spin':'Spin cube'}
-[sC,sS,sF].forEach(e=>e.oninput=lab);
-sA.oninput=()=>{S.spin=false;lab()};
-$('b-spin').onclick=()=>{S.spin=!S.spin;lab()};
-$('b-reset').onclick=()=>{S.phi=0;S.x=0;S.lag=0;S.th=0;sA.value=0;lab()};
-function arrow(x,y,a,len,col,lw){const ex=x+Math.cos(a)*len,ey=y-Math.sin(a)*len,h=len*.35;ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(ex,ey);for(const d of[2.6,-2.6]){ctx.moveTo(ex,ey);ctx.lineTo(ex+Math.cos(a+d)*h,ey-Math.sin(a+d)*h)}ctx.stroke()}
-function draw(curl,dk){
- ctx.clearRect(0,0,W,H);
- ctx.strokeStyle='#4a4358';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,GY+3);ctx.lineTo(W,GY+3);ctx.stroke();
- ctx.lineWidth=1;const off=(((W/2-S.x)%60)+60)%60;
- for(let x=off-60;x<W+60;x+=60){ctx.beginPath();ctx.moveTo(x,GY+3);ctx.lineTo(x-10,GY+14);ctx.stroke()}
- ctx.fillStyle='#a9a5b0';ctx.font='12px Arial';ctx.fillText('surface',10,GY-8);
- for(let i=0;i<5;i++)arrow(W/2-160+i*80,GY+30,S.th,26,GOLD,2);
- ctx.save();ctx.translate(W/2,GY+92);ctx.rotate(-S.th);
- ctx.fillStyle='#d9534f';ctx.fillRect(0,-34,34,68);ctx.fillStyle='#4a7fd4';ctx.fillRect(-34,-34,34,68);
- ctx.fillStyle='#fff';ctx.font='bold 14px Arial';ctx.fillText('N',10,5);ctx.fillText('S',-24,5);ctx.restore();
- ctx.fillStyle='#a9a5b0';ctx.fillText('magnetic cube',W/2+48,GY+96);
- const k=curl*TAU/L,o=S.phi*Math.min(1,curl/.25);let x=0,y=0;const P=[];
- for(let i=0;i<=N;i++){P.push([x,y,i/N*L]);const psi=o+k*i/N*L;x+=Math.cos(psi)*L/N;y+=Math.sin(psi)*L/N}
- let cx=0,ym=1e9;P.forEach(p=>{cx+=p[0];ym=Math.min(ym,p[1])});cx/=P.length;
- const T=p=>[W/2+p[0]-cx,GY-(p[1]-ym)];
- ctx.strokeStyle='#cfcad6';ctx.lineWidth=7;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();
- P.forEach((p,i)=>{const q=T(p);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])});ctx.stroke();
- P.forEach((p,i)=>{if(i%5)return;const q=T(p),m=S.phi+dk*p[2],hue=((m*180/Math.PI)%360+360)%360;arrow(q[0],q[1],m,20,'hsl('+hue+',90%,62%)',2.5)});
-}
-let last=0;
-function frame(t){
- const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;
- const curl=sC.value/100,B=sF.value/100;
- if(S.spin){S.th=((S.th+sS.value/100*TAU*dt)%TAU+TAU)%TAU;sA.value=Math.round(S.th*180/Math.PI)%360}else S.th=sA.value*Math.PI/180;
- const dk=curl*TAU/L-TAU/L;let mx=0,my=0;
- for(let i=0;i<N;i++){const m=S.phi+dk*(i+.5)/N*L;mx+=Math.cos(m);my+=Math.sin(m)}
- const mu=Math.hypot(mx,my)/N,pm=Math.atan2(my,mx);
- let d=S.th-pm;d=Math.atan2(Math.sin(d),Math.cos(d));
- const w=14*B*mu*Math.sin(d);
- S.phi+=w*dt;S.x-=(L/TAU)*Math.sqrt(curl)*w*dt;
- S.lag+=(Math.abs(d)-S.lag)*Math.min(1,dt*4);
- draw(curl,dk);
- let s;
- if(mu<.06)s='Nearly flat: the 360° magnetization cancels out, so there is almost no net moment and no torque.';
- else if(S.spin&&Math.abs(sS.value)>2)s=S.lag>1.3?'Out of sync: the cube spins too fast for this robot and field.':'Synchronized: the robot follows the rotating field and rolls.';
- else s=Math.abs(d)<.05?'Aligned with the field.':'Rotating to align with the field.';
- $('r-state').textContent=s;
- $('r-mu').textContent=Math.round(mu*100)+'%';
- const dist=Math.abs(S.x)/L;$('r-dist').textContent=dist.toFixed(2)+' lengths'+(dist>.01?(S.x>0?' right':' left'):'');
- requestAnimationFrame(frame)}
-lab();requestAnimationFrame(frame);
-</script>
+
 </body>
 </html>
