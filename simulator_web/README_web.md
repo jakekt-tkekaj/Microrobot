@@ -1,0 +1,56 @@
+# Browser simulator and testbed twin
+
+`index.html` is the interactive simulator for the website: a 3D view of our testbed (the team's Onshape CAD),
+whose gimbal moves with the simulated magnet, plus the robot, the field, and replays of logged rig runs
+beside the real camera video.
+
+## Run it
+
+Browsers block JavaScript modules on `file://` pages, so serve the folder:
+
+```bash
+cd sim/web && python3 -m http.server 8000      # then open http://localhost:8000
+```
+
+On GitHub Pages it works as is: copy the whole folder (keep `cad/` and `data/`) and link to its `index.html`.
+three.js loads from unpkg.com, so the page needs internet access.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `sim_engine.js` | The physics, a port of `magnetic_soft_robot_sim.py` (same model and results; it also caps the contact push-out speed at 20 mm/s), plus the 3D extension and the autopilot. No dependencies; runs in Node and browsers. |
+| `sim_host.js`, `sim_worker.js` | Runs the engine in real time in a Web Worker: presets, scripted schedules, replays, keyboard driving. |
+| `app.js`, `index.html`, `style.css` | The page: three.js scene, controls, readouts, validation table. |
+| `cad/testbed.glb` | The testbed CAD, regrouped into `Fixed`, `Yaw` and `Pitch` nodes and quantized from `cad/testbed_src.gltf` (Onshape export, 18 MB). `cad/testbed.step` is the original STEP. |
+| `data/replay_*.json`, `.mp4` | Two logged rig runs (5 Dec 2026): commands and tracked positions, and the top-camera video cropped to the dish and re-timed to the log clock. |
+| `data/replay_validation.json` | Per-move comparison of those runs with the simulator. |
+| `tools/test_engine.mjs` | Regression checks: Python agreement, step size, steering, obstacle, slalom, sideways pull. |
+| `tools/replay_validate.mjs` | Re-runs every logged move on the simulator and writes `data/replay_validation.json`. |
+| `tools/make_replays.py` | Builds `data/replay_*` from `ME491_vision/logs`. |
+
+To rebuild the CAD: `tools/build_glb.mjs` needs `npm i @gltf-transform/core @gltf-transform/functions @gltf-transform/extensions meshoptimizer`.
+
+## Frames and conventions
+
+- World frame = the tracker's camera frame: origin on the magnet axis, x right and y up in the top-camera image, z up, mm. The dish surface is z = 0.
+- Gimbal yaw command: -135 to +135 deg (270 deg servo, centred at power-up). The magnet spins in a vertical plane at heading 86 deg - yaw (measured steering map: 86 - 1.05 yaw, rms 4 deg). UP rolls the robot along that heading, DOWN the opposite way.
+- The CAD is placed by rotating its frame 86 deg about z, so that its pitch plane at yaw 0 matches the measured UP heading. The CAD's dish is replaced with a thin glass dish whose floor top is the measured 38.48 mm above the magnet centre.
+
+## Validation (`node tools/test_engine.mjs`, `node tools/replay_validate.mjs`)
+
+- Same answers as the Python simulator: 5.265 and 4.921 mm per turn against Python's 5.258 and 4.924 (real setup), and the obstacle tumbler on top at 1.06 s and over at 2.40 s (Python 2.42 s).
+- 24 logged moves (8 yaw angles, both directions, 1.5 to 3 s presses) re-run from the measured start positions, with nothing fitted:
+  - heading error 3.3 to 3.9 deg rms
+  - mean distance error -2.7 % (steering map) and -0.8 % (closed loop), mean absolute error 10.8 % (steering map) and 8.5 % (closed loop)
+  - mean end-point error 0.6 to 0.8 mm
+  - The simulator overshoots UP moves and undershoots DOWN moves in the steering map (+6 % and -12 %). The rig rolls DOWN farther than UP (5.9 vs 4.7 mm per turn), which the model does not explain. A tilted dish is the suspect.
+
+## 3D model (reduced order)
+
+The sheet's deformation, rolling and contact are computed in the vertical plane the magnet spins in (the
+validated planar model). The plane turns with the yaw servo about the magnet axis, and the body keeps its world
+position when it does. The robot also has a rigid sideways degree of freedom: the field's sideways gradient
+pulls it toward the axis, and Coulomb friction on its contacts resists that pull. Obstacles are cut by the robot's plane, over its full width, so the robot meets
+them only along its direction of travel. If a yaw turn sweeps the plane into an obstacle, that obstacle is
+ignored until the robot is clear of it. The page lists the remaining assumptions and limits.

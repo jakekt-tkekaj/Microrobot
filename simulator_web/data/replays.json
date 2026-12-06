@@ -1,0 +1,16 @@
+[
+ {
+  "id": "steering_map",
+  "title": "Steering map, 5 Dec 2026 17:45 (UP 1.5 s / DOWN back at yaw 0, +30, +60, +90, 0, -30, -60, -90)",
+  "file": "replay_steering_map.json",
+  "n": 1120,
+  "t_end": 45.9804
+ },
+ {
+  "id": "closed_loop",
+  "title": "Closed-loop rolling to +/-10 mm, 5 Dec 2026 17:24 (8 runs, yaw 0)",
+  "file": "replay_closed_loop.json",
+  "n": 665,
+  "t_end": 41.3918
+ }
+]

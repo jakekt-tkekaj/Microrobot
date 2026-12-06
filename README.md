@@ -18,6 +18,7 @@ link due **12/15, 23:59 HST**. The requirements are in `docs/prj_description.pdf
 | Folder | What is in it |
 |---|---|
 | `ME491Website.html` | The current website (served by GitHub Pages at the URL above). |
+| `simulator_web/` | Browser 3D simulator and testbed twin (three.js): `index.html`, physics in `sim_engine.js`, CAD in `cad/`, replays in `data/`, tests in `tools/`. |
 | `simulator_python/` | The physics simulator (Python, numba). Its README covers the model, equations, parameters and validation; `sim_output/test_report.txt` is the validation run. `compare_real.py` runs it at the real setup; `compare_results/` holds the outputs. |
 | `vision/` | OpenCV top/side-view tracker and the closed-loop controllers, with their own README. Calibration and learned models are in the `.json` files. |
 | `control/` | Keyboard gimbal control (`gimbal_control.py`), a logging version (`gimbal_control_logged.py`), and the Arduino firmware: `arduino/gimbal_firmware.ino` (original) and `arduino/gimbal_firmware_v2/` (adds a run-time pitch speed command, `Snnn`). |
@@ -101,7 +102,7 @@ python compare_real.py                       # mm per turn at the real setup
 
 ## What still has to be built (from the rubric, 20 points each unless noted)
 
-1. **Browser simulator with a rotatable 3D view. This is the biggest gap.** The Python simulator can't run in a browser. The site needs:
+1. **Browser simulator with a rotatable 3D view: DONE (12/06), see `simulator_web/` and its `README_web.md`.** It ports the physics to JavaScript (same answers as Python to 0.2%), uses the testbed CAD as the 3D scene with the gimbal moving, replays logged rig runs next to the real video, and scores 24 real moves (heading error 3.9° rms, end-point error 0.6–0.8 mm). Serve it with `python3 -m http.server` in `simulator_web/`. Original requirements, kept for reference:
    - visitors can change inputs and see updated predictions: magnet speed (rev/s), depth (mm), yaw (deg), Br (T), L/w/h, E, μ, magnetization profile
    - **actuation controls + a rotatable 3D view** (three.js works well)
    - labeled controls with units, a **reset** button and short instructions

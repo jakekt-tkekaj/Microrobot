@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Magnetic soft robot: 3D simulator and testbed twin (ME 491)</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Magnetic soft robot simulator <span class="tag sim">SIMULATION</span></h1>
+    <p class="sub">A millimetre-scale magnetic sheet robot (Hu et al., <i>Nature</i> 2018) rolling on a petri dish, driven by a
+      rotating 3/4&nbsp;in N52 cube on our two-servo gimbal. The 3D scene is our testbed's CAD, moved by the simulated gimbal.
+      Logged rig runs can be replayed next to the real camera video.</p>
+  </div>
+  <nav class="views" aria-label="Camera views">
+    <button data-view="testbed">Testbed</button>
+    <button data-view="dish" class="on">Dish</button>
+    <button data-view="follow">Follow robot</button>
+    <button data-view="side">Side (rolling plane)</button>
+    <button data-view="topcam">Top camera</button>
+  </nav>
+</header>
+
+<main class="layout">
+  <aside class="panel" aria-label="Controls">
+    <section>
+      <h2>1. Scenario</h2>
+      <label class="row wide"><span>Preset</span>
+        <select id="preset"></select></label>
+      <p id="presetNote" class="note"></p>
+      <label class="row" id="stepRow" hidden><span>Step height h <small>mm</small></span><input id="stepH" type="number" step="0.1" min="0.1" max="5" value="1.9"></label>
+      <div class="btns">
+        <button id="btnPause" title="Space">Pause</button>
+        <button id="btnReset" title="R">Reset</button>
+        <button id="btnClear">Clear trails</button>
+        <button id="btnCsv">Download path CSV</button>
+      </div>
+      <label class="row"><span>Time scale</span>
+        <select id="timeScale"><option value="0.25">0.25x</option><option value="0.5">0.5x</option><option value="1" selected>1x (real time)</option><option value="2">2x</option></select></label>
+    </section>
+
+    <section>
+      <h2>2. Drive the gimbal</h2>
+      <p class="note">Same inputs as the real rig. <kbd>&uarr;</kbd>/<kbd>&darr;</kbd> spin the magnet (pitch UP/DOWN) while held,
+        <kbd>&larr;</kbd>/<kbd>&rarr;</kbd> turn the yaw servo (45&deg;/s, &plusmn;135&deg;). Driving by hand stops any preset or replay.</p>
+      <div class="pad">
+        <button id="padUp" class="k">&uarr; UP</button>
+        <button id="padLeft" class="k">&larr; yaw</button>
+        <button id="padStop" class="k">stop</button>
+        <button id="padRight" class="k">yaw &rarr;</button>
+        <button id="padDown" class="k">&darr; DOWN</button>
+      </div>
+      <label class="row"><span>Yaw command <small>deg</small></span>
+        <input id="yaw" type="range" min="-135" max="135" step="1" value="0"><output id="yawOut">0</output></label>
+      <label class="row"><span>Pitch speed UP <small>rev/s</small></span><input class="p" id="speed_up" type="number" step="0.01" min="0.05" max="3" value="0.679"></label>
+      <label class="row"><span>Pitch speed DOWN <small>rev/s</small></span><input class="p" id="speed_down" type="number" step="0.01" min="0.05" max="3" value="0.717"></label>
+    </section>
+
+    <section>
+      <h2>3. Magnet</h2>
+      <label class="row"><span>Depth below dish surface <small>mm</small></span><input class="p" id="depth_mm" type="number" step="0.5" min="15" max="80" value="38.48"></label>
+      <label class="row"><span>Remanence B<sub>r</sub> <small>T</small></span><input class="p" id="Br" type="number" step="0.05" min="0.1" max="1.5" value="1.10"></label>
+      <label class="row"><span>Cube edge <small>mm</small></span><input class="p" id="cube_mm" type="number" step="0.5" min="3" max="40" value="19.05"></label>
+      <label class="row"><span>Magnet angle offset <small>deg</small></span><input class="p" id="magnet_angle_deg" type="number" step="5" value="0"></label>
+    </section>
+
+    <section>
+      <h2>4. Robot</h2>
+      <p class="note">Changing size, shape or magnetisation restarts the robot at its start point.</p>
+      <label class="row"><span>Length L <small>mm</small></span><input class="p" id="L_mm" type="number" step="0.1" min="1" max="12" value="4.9"></label>
+      <label class="row"><span>Width w <small>mm</small></span><input class="p" id="w_mm" type="number" step="0.1" min="0.3" max="5" value="1.7"></label>
+      <label class="row"><span>Thickness t <small>&micro;m</small></span><input class="p" id="h_um" type="number" step="5" min="50" max="600" value="185"></label>
+      <label class="row"><span>Young's modulus E <small>kPa</small></span><input class="p" id="E_kPa" type="number" step="0.5" min="1" max="500" value="8.45"></label>
+      <label class="row"><span>Magnetisation |M| <small>kA/m</small></span><input class="p" id="M_kA" type="number" step="1" min="1" max="300" value="62"></label>
+      <label class="row"><span>Rest curl (arc) <small>deg</small></span><input class="p" id="arc_deg" type="number" step="5" min="1" max="355" value="340"></label>
+      <label class="row"><span>Magnetisation phase &beta; <small>deg</small></span><input class="p" id="beta_deg" type="number" step="5" value="45"></label>
+      <label class="row"><span>Density &rho; <small>kg/m&sup3;</small></span><input class="p" id="rho" type="number" step="10" min="500" max="5000" value="1830"></label>
+      <label class="row"><span>Friction &mu; <small>&ndash;</small></span><input class="p" id="mu" type="number" step="0.1" min="0" max="2" value="1.0"></label>
+      <label class="row"><span>Start x, y <small>mm</small></span><span class="two"><input class="p" id="x0_mm" type="number" step="0.5" value="-3.5"><input class="p" id="y0_mm" type="number" step="0.5" value="3"></span></label>
+    </section>
+
+    <section>
+      <h2>5. Show</h2>
+      <label class="chk"><input type="checkbox" id="showField" checked> Magnetic field arrows on the dish</label>
+      <label class="chk"><input type="checkbox" id="showM" checked> Magnetisation along the robot (colour)</label>
+      <label class="chk"><input type="checkbox" id="showPlane" checked> Rolling plane</label>
+      <label class="chk"><input type="checkbox" id="showCad" checked> Testbed CAD</label>
+      <label class="chk"><input type="checkbox" id="showInset" checked> Top-camera inset</label>
+    </section>
+  </aside>
+
+  <section class="stage">
+    <div id="view3d" class="view3d" aria-label="3D view: drag to orbit, scroll to zoom, right-drag to pan"></div>
+    <div id="loading" class="loading">Loading testbed CAD&hellip;</div>
+    <div id="hud" class="hud" aria-live="polite"></div>
+    <div id="inset" class="inset">
+      <div class="insetCol">
+        <div class="cap">Virtual top camera <span class="tag sim">SIM</span></div>
+        <canvas id="topcam" width="320" height="320"></canvas>
+      </div>
+      <div class="insetCol" id="realCol" hidden>
+        <div class="cap">Real top camera <span class="tag exp">EXPERIMENT</span></div>
+        <video id="realVideo" width="320" height="320" muted playsinline preload="auto"></video>
+      </div>
+    </div>
+    <div id="replayBar" class="replayBar" hidden>
+      <span id="replayInfo"></span><b id="replayEndMsg"></b>
+      <label class="chk"><input type="checkbox" id="reanchor" checked> Restart the sim from the measured position at each press</label>
+    </div>
+    <div id="err" class="errbox" hidden></div>
+  </section>
+
+  <aside class="panel right" aria-label="Predictions">
+    <section>
+      <h2>Predictions <span class="tag sim">SIM</span></h2>
+      <table class="ro" id="ro"></table>
+    </section>
+    <section id="legendSec">
+      <h2>Legend</h2>
+      <ul class="legend">
+        <li><i class="sw" style="background:#2b7bff"></i> simulated robot path</li>
+        <li><i class="sw" style="background:#ff8a00"></i> measured robot path (replays)</li>
+        <li><i class="sw" style="background:linear-gradient(90deg,#e8454a,#f2c14e,#41b883,#3a86ff,#b45cff,#e8454a)"></i> robot colour = direction of its magnetisation</li>
+        <li><i class="sw" style="background:#d33"></i>/<i class="sw" style="background:#36c"></i> magnet N / S half</li>
+      </ul>
+    </section>
+  </aside>
+</main>
+
+<section class="below">
+  <div class="card">
+    <h2>Validation: simulator vs our rig <span class="tag exp">EXPERIMENT</span> vs <span class="tag sim">SIM</span></h2>
+    <p>Every logged UP/DOWN press from two rig sessions on 5 Dec 2026 was re-run on this simulator from the measured start
+      position, with the recorded yaw and press duration and the Hall-calibrated pitch speeds. No parameter was tuned to these move distances; note that the steering offset (86&deg;) and the pitch speeds were calibrated on the same rig, so the heading error is partly in-sample.
+      The table compares the camera-measured displacement of each move with the simulated one.</p>
+    <div id="valTable" class="tablewrap">Loading&hellip;</div>
+    <p><b>What disagrees, and why we think so.</b> Headings agree within about 4&deg;. Distances agree on average (&minus;2%), but the simulator is about 6% long on UP moves and 12% short on DOWN moves in the steering map. The rig rolls farther DOWN than UP (5.9 vs 4.7&nbsp;mm per magnet turn) although the model is symmetric. A dish tilted by a fraction of a degree along the rolling line would do this, and the 6 Dec bench session will level the dish to test it (not yet tested). The side photo also shows the strip's curl is about 280&deg;, not the 340&deg; assumed; its length still has to be measured with calipers before the robot inputs are updated.</p>
+    <p class="note">Conditions so far: 7 yaw angles &times; 2 spin directions, plus closed-loop rolls at yaw 0 (24 moves). Three pitch speeds (50, 75, 100%) are scheduled for the 6 Dec bench session and will be added here; until then the rubric's three-condition comparison rests on yaw angle and spin direction only.</p>
+    <p class="note">Run it yourself: pick a <b>Replay</b> preset above. Regenerate the numbers with <code>node tools/replay_validate.mjs</code>.</p>
+  </div>
+  <div class="card">
+    <h2>How to use it</h2>
+    <ol>
+      <li>Pick a <b>preset</b>. The first one is our rig as it is; the two <b>Replay</b> presets drive the simulator with commands logged on the rig and play the real camera video next to the simulated top camera.</li>
+      <li>Drive it yourself with the arrow keys or the pad: &uarr;/&darr; spin the magnet, &larr;/&rarr; turn the yaw servo. The robot rolls along the blue arrow.</li>
+      <li>Change any input in sections 3 and 4; the predictions on the right update within a couple of seconds. <b>Reset</b> (or R) restarts the preset, Space pauses.</li>
+      <li>Drag to orbit, scroll to zoom, right-drag to pan. The view buttons above the scene jump to the whole testbed, the dish, the robot, the side of the rolling plane, or the rig's top camera.</li>
+    </ol>
+  </div>
+  <div class="card">
+    <h2>How the model works</h2>
+    <ul>
+      <li><b>Magnet:</b> the cube is 2&times;2&times;2 point dipoles (moment B<sub>r</sub>a&sup3;/&mu;<sub>0</sub>), with the exact dipole field and its gradient. The pitch servo turns it at the set speed; the yaw servo turns the plane it spins in.</li>
+      <li><b>Robot:</b> the sheet is 24 short segments joined by axial and bending springs (E, w, t), with internal damping, gravity and air drag. Each joint carries a magnetic dipole whose direction follows the programmed profile &psi;(s) = &beta; &minus; (arc/L)&middot;s.</li>
+      <li><b>Magnetic loads:</b> force f = &nabla;(m&middot;B) and torque m&times;B on every joint.</li>
+      <li><b>Contact:</b> the dish and any obstacles are rigid, with Coulomb friction &mu; and impulse contact. The sheet also touches itself.</li>
+      <li><b>3D:</b> the sheet bends and rolls in the vertical plane the magnet spins in. That plane turns with the yaw servo, so the robot steers. The robot can also slide sideways when the field pulls it toward the magnet axis harder than friction allows.</li>
+      <li><b>Numerics:</b> semi-implicit Euler at 6&nbsp;&micro;s steps (results agree with 3&nbsp;&micro;s to 0.01%). It is the same model as our Python simulator, and gives the same answers to 0.2%.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>Assumptions and limits</h2>
+    <ul>
+      <li>The sheet's shape is computed in one vertical plane. Twisting across its width and sideways bending are not modelled, so sideways motion is a rigid slide, and only the field can push sideways (obstacles cannot).</li>
+      <li>B<sub>r</sub> = 1.10&nbsp;T, not the catalogue 1.45&nbsp;T: our Hall sensor measured the field about 25% below the N52 model. The rolling distance per turn is almost insensitive to this at 38&nbsp;mm depth.</li>
+      <li>E, &mu; and the magnetisation profile of our sample were not measured; the values are from Hu et al. 2018. The strip's length (4.9&nbsp;mm) is inferred from its curled diameter on camera, and the default rest curl is 340&deg;; a side photo shows about 280&deg;, so both will be updated once the strip is measured with calipers.</li>
+      <li>Steering uses a slope of 1: the field plane turns with the yaw servo, at heading 86&deg; &minus; yaw. The rig measured 86&deg; &minus; 1.05&times;yaw (rms 4&deg;).</li>
+      <li>Validated against the rig only at 38.5&nbsp;mm depth and 0.68 to 0.72&nbsp;rev/s; other inputs are model predictions (the Python model's checks cover 25 to 60&nbsp;mm and 0.3 to 1.2&nbsp;rev/s). Closer than 25&nbsp;mm the sheet slips and the field pulls it toward the axis; the rig's camera cannot see it over the black magnet disc.</li>
+      <li>Obstacle traversal and the cone slalom are <b>simulation only</b>; they have not been built on the rig. Our robot stays curled with the magnet present, and the simulation keeps it curled: it rolls over steps up to about 0.8&nbsp;mm (4.3&nbsp;t) and is blocked from 1.0&nbsp;mm. Reaching 10&nbsp;t needs a different robot (the flat, re-magnetised sheet in the design-option preset).</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>References</h2>
+    <ol>
+      <li>W. Hu, G. Z. Lum, M. Mastrangeli, M. Sitti, &ldquo;Small-scale soft-bodied robot with multimodal locomotion&rdquo;, <i>Nature</i> 554, 81&ndash;85 (2018).</li>
+      <li>E. P. Furlani, <i>Permanent Magnet and Electromechanical Devices</i>, Academic Press (2001): dipole field and force on a magnetic moment.</li>
+      <li>three.js (r170), MIT licence: 3D rendering. Meshoptimizer / glTF-Transform: CAD compression.</li>
+    </ol>
+  </div>
+  <div class="card">
+    <h2>Credits</h2>
+    <p>ME 491, University of Hawai&#699;i at M&#257;noa, Fall 2026. Model after Hu, Lum, Mastrangeli &amp; Sitti, &ldquo;Small-scale soft-bodied robot with multimodal locomotion&rdquo;, <i>Nature</i> 554, 81&ndash;85 (2018).
+      Testbed CAD by the team (Onshape). The simulator code was written with the help of an AI assistant (Claude); see the report's AI-use statement.
+      Source: <code>sim_engine.js</code> (physics), <code>sim_host.js</code> (real-time driver), <code>app.js</code> (this page).</p>
+  </div>
+</section>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
