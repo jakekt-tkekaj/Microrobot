@@ -41,8 +41,10 @@ const PRESETS = [
     note: 'The rig\'s logged commands drive the simulator; the orange path and the video are the real robot. Each press restarts the simulation from the measured position (untick below to let it run open loop).' },
   { id: 'replay_steering_map', name: 'Replay: steering map at 7 yaw angles (real video)', view: 'topcam', replay: 'steering_map',
     note: 'UP 1.5 s, then DOWN back, at yaw 0, +30, +60, +90, 0, -30, -60, -90 degrees (7 different angles; 0 is run twice). The heading of each move is set only by the yaw servo.' },
+  { id: 'replay_steered_20261206', name: 'Replay: steered curves + 5 mm square, 6 Dec (real video)', view: 'topcam', replay: 'steered_20261206',
+    note: 'The rig on 6 Dec (firmware v3): two closed-loop curves where the magnet spins and the yaw servo turns at the same time, each undone by reversing the spin, then a 5 mm waypoint square around the magnet axis. The spin speed changed adaptively; the replay uses the logged command with the magnet speeds measured from video. Steering offset 133\u00b0 (measured that day).' },
   { id: 'curve', name: 'Steered curve: roll UP while the yaw servo turns', view: 'dish',
-    note: 'Rolling and yawing together trace a curve. Simulation; the rig run is planned for the 6 Dec bench session.',
+    note: 'Rolling and yawing together trace a curve (simulation). The rig did this on 6 Dec: see the 6 Dec replay preset.',
     params: { x0_mm: -7, y0_mm: 2 }, dir: 0, yaw: 0, schedule: [{ t: 0.3, dir: 1 }, { t: 1.3, yaw: 90 }, { t: 6.5, dir: 0 }] },
   { id: 'slalom', name: 'Cone slalom with the autopilot (simulation only)', view: 'dish',
     note: 'An autopilot uses only the gimbal\'s two inputs (yaw angle, UP/DOWN) to weave between three 3 mm posts, 6 mm off the magnet axis. It turns the yaw first, then rolls. About 11 s.',
@@ -328,7 +330,7 @@ async function loadPreset(id) {
     replayData = await getReplay(cur.replay);
     $('realCol').hidden = false; $('replayBar').hidden = false;
     video.src = `data/${replayData.video}`; video.currentTime = replayData.rows[0][0];
-    send({ cmd: 'replay', params: formParams(), rows: replayData.rows, reanchor: $('reanchor').checked });
+    send({ cmd: 'replay', params: formParams(), rows: replayData.rows, reanchor: $('reanchor').checked, yaw_offset: replayData.yaw_offset_deg });
   } else {
     replayData = null; $('realCol').hidden = true; $('replayBar').hidden = true; video.removeAttribute('src');
     send({ cmd: 'init', params: formParams(), obstacles: cur.obstacles || [], dir: cur.dir || 0, gimbal_yaw: cur.yaw || 0,
@@ -478,7 +480,7 @@ function animate(now) {
     updateRobot(f);
     const pl = f.plane * D2R, c = f.com.map(v => v * 1e3);
     yawG.position.set(0, 0, -f.params.depth_mm); yawG.rotation.z = pl; pitchG.rotation.y = -f.alpha; setCube(f.params.cube_mm);
-    if (cad.yaw) { cad.yaw.rotation.z = (f.plane - GIMBAL.YAW_OFFSET) * D2R; cad.yaw.position.z = cad.yawZ0 - (f.params.depth_mm - CAD_DEPTH) / 1000; }
+    if (cad.yaw) { cad.yaw.rotation.z = -f.yaw * D2R; cad.yaw.position.z = cad.yawZ0 - (f.params.depth_mm - CAD_DEPTH) / 1000; }
     if (cad.pitch) cad.pitch.rotation.y = -f.alpha;
     planeMesh.visible = headArrow.visible = $('showPlane').checked;
     planeMesh.position.set(c[0], c[1], 2.5); planeMesh.rotation.set(Math.PI / 2, pl, 0, 'ZXY');
@@ -521,7 +523,7 @@ requestAnimationFrame(animate);
 (async () => {
   try {
     const v = await (await fetch('data/replay_validation.json')).json();
-    const name = { steering_map: 'Steering map, 7 yaw angles from -90 to +90\u00b0 (UP and DOWN)', closed_loop: 'Closed-loop rolling, yaw 0 (UP and DOWN)' };
+    const name = { steering_map: 'Steering map, 7 yaw angles from -90 to +90\u00b0 (UP and DOWN)', closed_loop: 'Closed-loop rolling, yaw 0 (UP and DOWN)', steered_20261206: '6 Dec (taped dish): closed-loop curves with spin + yaw together, 5 mm square' };
     const all = v.runs.flatMap(r => r.moves.filter(m => m.real_len > 1));
     const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
     const row = (label, ms) => `<tr><td>${label}</td><td>${ms.length}</td><td>${mean(ms.map(m => m.real_len)).toFixed(2)}</td><td>${mean(ms.map(m => m.sim_len)).toFixed(2)}</td>
@@ -535,7 +537,7 @@ requestAnimationFrame(animate);
     }
     html += row('<b>All moves</b>', all) + '</tbody></table>';
     html += `<p class="note">Error = simulated minus measured. Moves shorter than 1 mm (a final correction) are left out.
-      Earlier check: our Python simulator and this browser engine agree to 0.2% for both spin directions (5.26 vs 5.26 and 4.92 vs 4.92 mm per magnet turn, real setup started over the magnet axis).</p>`;
+      5 Dec runs: bare dish, each move at its press yaw and the Hall-calibrated speeds. 6 Dec run: replayed row by row (yaw and adaptive spin speed change during a press) with that day's steering offset (133&deg;) and the video-measured magnet speeds. Our Python simulator and this browser engine agree to 0.1% (measured strip: 4.407 vs 4.407 and 4.366 vs 4.366 mm per magnet turn).</p>`;
     $('valTable').innerHTML = html;
   } catch (e) { $('valTable').textContent = 'Validation data not found (data/replay_validation.json).'; }
 })();

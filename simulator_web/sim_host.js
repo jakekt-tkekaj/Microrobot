@@ -15,6 +15,8 @@ export function createHost(post) {
   let yawCmd = 0, yawTarget = 0, yawHold = 0;
   let schedule = null, tStart = 0, trail = [], lastTrail = -1;
   let replay = null, baseParams = null, obstacles = [];
+  let yawOffset = GIMBAL.YAW_OFFSET, rowSpeed = 0;   // per-replay steering offset; per-row spin speed (rev/s), if logged
+  const plane = (y) => yawOffset - y;
   let wallPrev = 0, rtf = 1;
   const FRAME = 1 / 30;
 
@@ -34,17 +36,17 @@ export function createHost(post) {
 
   const replayTime = () => replay.rows[0][0] + (sim.t - tStart);
 
-  function drive() { sim.p.omega_rev = dir * speed[dir || 1]; sim.pack(); }
+  function drive() { sim.p.omega_rev = dir * (replay && rowSpeed > 0 ? rowSpeed : speed[dir || 1]); sim.pack(); }
 
   function slewYaw(T) {        // positional servo: slews toward its commanded angle at its real rate
     if (yawHold) yawTarget = yawHold > 0 ? GIMBAL.YAW_MAX : GIMBAL.YAW_MIN;
     const d = yawTarget - yawCmd, m = GIMBAL.YAW_RATE * T;
-    if (Math.abs(d) > 1e-9) { yawCmd += Math.max(-m, Math.min(m, d)); sim.setYaw(planeFromYaw(yawCmd)); }
+    if (Math.abs(d) > 1e-9) { yawCmd += Math.max(-m, Math.min(m, d)); sim.setYaw(plane(yawCmd)); }
   }
 
   function newSim(p, x0, y0) {
     const t = sim ? sim.t : 0;
-    sim = new MagSim({ ...p, x0_mm: x0, y0_mm: y0, yaw_deg: planeFromYaw(yawCmd), omega_rev: 0, obstacles });
+    sim = new MagSim({ ...p, x0_mm: x0, y0_mm: y0, yaw_deg: plane(yawCmd), omega_rev: 0, obstacles });
     sim.t = t; sim.resetHistory();
     drive();
   }
@@ -64,6 +66,7 @@ export function createHost(post) {
       replay.k++;
       const r = R[replay.k], prev = R[replay.k - 1];
       yawTarget = r[5];
+      if (r.length > 6 && r[6] > 0 && Math.abs(r[6] - rowSpeed) > 0.005) { rowSpeed = r[6]; if (dir) drive(); }
       if (r[4] !== dir) {
         if (r[4] !== 0 && replay.reanchor) {          // new press: restart from the measured position
           let j = replay.k; while (j > 0 && !R[j][3]) j--;
@@ -115,6 +118,7 @@ export function createHost(post) {
         delete p.speed_up; delete p.speed_down;
         obstacles = m.obstacles || [];
         baseParams = p; ap = null; schedule = null; replay = null; yawHold = 0;
+        yawOffset = (m.cmd === 'replay' && Number.isFinite(m.yaw_offset)) ? m.yaw_offset : GIMBAL.YAW_OFFSET;
         trail = []; lastTrail = -1; sim = null;
         if (m.cmd === 'init') {
           yawCmd = yawTarget = m.gimbal_yaw || 0; dir = m.dir || 0;
@@ -125,6 +129,7 @@ export function createHost(post) {
           const R = m.rows; let j = 0; while (j < R.length && !R[j][3]) j++;
           yawCmd = yawTarget = R[0][5]; dir = R[0][4];
           replay = { rows: R, k: 0, reanchor: !!m.reanchor, moves: 0 };
+          rowSpeed = R[0].length > 6 ? R[0][6] : 0;
           newSim(p, R[j][1], R[j][2]);
         }
         tStart = sim.t; paused = !!m.paused;

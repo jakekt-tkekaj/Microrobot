@@ -1,6 +1,6 @@
 # TASKS: physical rig → web digital simulator (from HANDOFF.md, 6 Dec 2026)
 
-**Status 6 Dec 19:30 HST:** Phases A–C done (C3 replaced by a phone video of the magnet: rev/s at 25–100 %). Phase D: geometry updated to the calipers (D2), speed comparison done (D1), 5 Dec replays re-run (D5 partly). D6 done (tilt modelled in both simulators: ~0.1 % effect, does not explain the 5 Dec DOWN excess). D3 done (side-view radius 0 % mean / 6 % rms, curl within 9 deg on the camera's measure). Next: D4 6 Dec replay, D5 page check. Results: `data/bench_20261206/README.md`, `simulator_web/README_web.md`.
+**Status 6 Dec 19:30 HST:** Phases A–C done (C3 replaced by a phone video of the magnet: rev/s at 25–100 %). Phase D: geometry updated to the calipers (D2), speed comparison done (D1), 5 Dec replays re-run (D5 partly). D6 done (tilt modelled in both simulators: ~0.1 % effect, does not explain the 5 Dec DOWN excess). D3 done (side-view radius 0 % mean / 6 % rms, curl within 9 deg on the camera's measure). D4 done (6 Dec steered run as a third replay: UP -1.3 %, DOWN -16.9 %, heading 13.8 deg rms). Next: D5/D7 final page check. Results: `data/bench_20261206/README.md`, `simulator_web/README_web.md`.
 
 Goal: collect the bench data the rubric still needs on the physical rig (Phases A–C), then, as a separate
 step, use it to update the digital simulator in `simulator_web/` (Phase D).

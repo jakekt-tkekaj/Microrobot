@@ -23,16 +23,33 @@ S = json.load(open(next((f for f in _SET if os.path.isfile(f)), _SET[-1])))["top
 MMPX, (OX, OY) = S["mm_per_px"], S["origin"]
 HALF = 360
 
+# magnet speed vs pitch command (phone video, 6 Dec: data/bench_20261206/magnet_rev_per_s.csv); the servo saturates ~50 %
+PITCH_REV = [(0.0, 0.0), (0.25, 0.305), (0.35, 0.482), (0.50, 0.754), (0.75, 0.758), (1.0, 0.762)]
+
+
+def rev_of_pitch(f):
+    for (a, ra), (b, rb) in zip(PITCH_REV, PITCH_REV[1:]):
+        if f <= b:
+            return ra + (rb - ra) * (f - a) / (b - a)
+    return PITCH_REV[-1][1]
+
+
 RUNS = [
     dict(id="steering_map", csv="autocurve_20261205_174534_frames.csv", video="autocurve_20261205_174534.mp4", t_max=46.0,
          title="Steering map, 5 Dec 2026 17:45 (UP 1.5 s / DOWN back at yaw 0, +30, +60, +90, 0, -30, -60, -90)"),
     dict(id="closed_loop", csv="autoroll_20261205_172459_frames.csv", video="autoroll_20261205_172459.mp4", t_max=1e9,
          title="Closed-loop rolling to +/-10 mm, 5 Dec 2026 17:24 (8 runs, yaw 0)"),
+    # 6 Dec: firmware v3, adaptive spin (pitch_cmd per frame -> rev/s column), closed-loop curves (spin + yaw together)
+    # and the 5 mm waypoint square; taped dish + paper cover. Logged with the top origin of that time (699, 362).
+    # Steering on 6 Dec: UP heading = 133 - 0.96 yaw (all 6 Dec rolls) -> yaw offset 133.
+    dict(id="steered_20261206", csv="autocurve_20261206_160502_frames.csv", video="autocurve_20261206_160502.mp4", t_max=1e9,
+         csv_dir=os.path.join(_UP2, "data", "bench_20261206", "logs"), video_dir=os.environ.get("REPLAY_VIDEO_DIR", LOGS), origin=(699, 362), yaw_offset=133.0, speed_from_pitch=True,
+         title="Steered rolling, 6 Dec 2026 16:05 (closed-loop curves R/L with spin + yaw together, 5 mm waypoint square; firmware v3, adaptive spin)"),
 ]
 
 
 def rows_of(run):
-    R = list(csv.DictReader(open(os.path.join(LOGS, run["csv"]))))
+    R = list(csv.DictReader(open(os.path.join(run.get("csv_dir", LOGS), run["csv"]))))
     out = []
     for r in R:
         t = float(r["t"])
@@ -46,12 +63,16 @@ def rows_of(run):
         f = r["found"] == "1"
         x = float(r["x_mm"]) if f and r["x_mm"] else None
         y = float(r["y_mm"]) if f and r["y_mm"] else None
-        out.append([round(t, 4), x, y, int(f), d, yaw])
+        row = [round(t, 4), x, y, int(f), d, yaw]
+        if run.get("speed_from_pitch"):
+            row.append(round(rev_of_pitch(float(r["pitch_cmd"] or 0)), 4))
+        out.append(row)
     return out
 
 
 def video_of(run, rows, path):
-    cap = cv2.VideoCapture(os.path.join(LOGS, run["video"]))
+    cap = cv2.VideoCapture(os.path.join(run.get("video_dir", LOGS), run["video"]))
+    OX, OY = run.get("origin", (S["origin"][0], S["origin"][1]))
     tmp = tempfile.mkdtemp()
     lst = []
     for k, r in enumerate(rows):
@@ -75,15 +96,23 @@ def video_of(run, rows, path):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
+    only = [a.split("=", 1)[1] for a in sys.argv if a.startswith("--only=")]
     index = []
     for run in RUNS:
+        if only and run["id"] not in only:              # keep the existing package, just list it
+            m = json.load(open(os.path.join(OUT, f"replay_{run['id']}.json")))
+            index.append(dict(id=run["id"], title=m["title"], file=f"replay_{run['id']}.json", n=len(m["rows"]), t_end=m["rows"][-1][0]))
+            continue
         rows = rows_of(run)
         vid = f"replay_{run['id']}.mp4"
         if "--no-video" not in sys.argv:
             video_of(run, rows, os.path.join(OUT, vid))
         meta = dict(id=run["id"], title=run["title"], source_csv=run["csv"], source_video=run["video"],
-                    columns=["t_s", "x_mm", "y_mm", "found", "dir", "yaw_cmd_deg"], frame="camera (tracker) frame, origin = magnet axis",
+                    columns=["t_s", "x_mm", "y_mm", "found", "dir", "yaw_cmd_deg"] + (["spin_rev_s"] if run.get("speed_from_pitch") else []),
+                    frame="camera (tracker) frame, origin = magnet axis",
                     video=vid, video_half_width_mm=HALF * MMPX, mm_per_px=MMPX, rows=rows)
+        if "yaw_offset" in run:
+            meta["yaw_offset_deg"] = run["yaw_offset"]
         json.dump(meta, open(os.path.join(OUT, f"replay_{run['id']}.json"), "w"), separators=(",", ":"))
         index.append(dict(id=run["id"], title=run["title"], file=f"replay_{run['id']}.json", n=len(rows), t_end=rows[-1][0]))
         print(run["id"], len(rows), "rows", rows[-1][0], "s")

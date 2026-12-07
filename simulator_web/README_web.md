@@ -72,6 +72,18 @@ To rebuild the CAD: `tools/build_glb.mjs` needs `npm i @gltf-transform/core @glt
   measure): −9 deg mean, rms 28 deg; true model curl 244–279 deg. Body follows the magnet in both (rig 345, sim 434 deg
   over 8 pulses). Figure: `data/bench_20261206/figures/side_shape_sim_vs_rig.png`.
 
+## Update 6 Dec 2026 (D4): third replay, 6 Dec steered run
+- `data/replay_steered_20261206.*` (run 025, 16:05): closed-loop curves R/L (spin + yaw together, undone by reversing the
+  spin) and the 5 mm waypoint square; firmware v3 adaptive spin. Built by `tools/make_replays.py --only=steered_20261206`
+  (needs the source video: set REPLAY_VIDEO_DIR to the folder holding autocurve_20261206_160502.mp4).
+- Replay format: optional 7th column `spin_rev_s` (logged pitch command -> rev/s from the 6 Dec phone video) and
+  `yaw_offset_deg` (133 on 6 Dec vs 86 on 5 Dec). `sim_host.js` and `replay_validate.mjs` use both; 5 Dec replays unchanged.
+  `replay_validate.mjs` drives 6 Dec moves row by row (yaw and spin speed change during a press).
+- Result (18 moves): mean distance error -10 % (UP -1.3 %, DOWN -16.9 %), heading rms 13.8 deg, end point 1.49 mm.
+  DOWN is short on both days and both surfaces.
+- Page preset: "Replay: steered curves + 5 mm square, 6 Dec (real video)". The 3D gimbal now turns with the yaw command
+  (was plane - 86, which is the same thing only for the 5 Dec offset).
+
 ## 3D model (reduced order)
 
 The sheet's deformation, rolling and contact are computed in the vertical plane the magnet spins in (the
