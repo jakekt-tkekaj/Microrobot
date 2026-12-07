@@ -16,8 +16,8 @@ GEOMS = {
     "measured_300": dict(L_mm=3.31, w_mm=1.40, h_um=190.0, arc_deg=300.0),
 }
 SPEEDS = (0.305, 0.482, 0.754)
-MEASURED = {  # data/bench_20261206/speed_conditions.csv (DOWN assumes the UP magnet speed)
-    0.305: {"up": 4.810, "down": 4.856}, 0.482: {"up": 4.853, "down": 4.938}, 0.754: {"up": 4.511, "down": 4.826}}
+MEASURED = {  # data/bench_20261206/speed_conditions.csv; DOWN uses the DOWN magnet speed (phone video IMG_5581)
+    0.305: {"up": 4.810, "down": 4.937}, 0.482: {"up": 4.853, "down": 4.877}, 0.754: {"up": 4.511, "down": 4.807}}
 
 sel = sys.argv[1:] or list(GEOMS)
 out = []

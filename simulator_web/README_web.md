@@ -52,7 +52,7 @@ To rebuild the CAD: `tools/build_glb.mjs` needs `npm i @gltf-transform/core @glt
 - `tools/test_engine.mjs` keeps the Python-agreement checks on the old geometry (pinned) and adds the new one
   (Python `predict_bench_20261206.py`: 4.407 UP / 4.366 DOWN mm/turn at 0.754 rev/s; engine 4.407 / 4.366). 13/13 pass.
 - 6 Dec bench (taped dish, three magnet speeds 0.305/0.482/0.754 rev/s from video): sim 4.38-4.51 mm/turn vs rig
-  4.51-4.85 UP (-2 to -9 %), 4.83-4.94 DOWN assuming the UP magnet speed (-9 to -10 %).
+  4.51-4.85 UP (-2 to -9 %), 4.81-4.94 DOWN with the filmed DOWN magnet speed (-9 to -10 %).
 - 5 Dec replays (`replay_validate.mjs`, bare dish) with the measured strip: mean distance error -15.5 % (steering map)
   and -12.5 % (closed loop); UP -4 to -6 %, DOWN -21 to -28 %; heading rms unchanged 3.3-3.9 deg. The 5 Dec DOWN moves
   went up to 5.9 mm/turn, more than the ring circumference (~4.6 mm): sliding on the bare dish, likely helped by the
@@ -83,6 +83,11 @@ To rebuild the CAD: `tools/build_glb.mjs` needs `npm i @gltf-transform/core @glt
   DOWN is short on both days and both surfaces.
 - Page preset: "Replay: steered curves + 5 mm square, 6 Dec (real video)". The 3D gimbal now turns with the yaw command
   (was plane - 86, which is the same thing only for the 5 Dec offset).
+
+## Update 6 Dec 2026, 20:15: DOWN magnet speed filmed
+- DOWN 0.300 / 0.488 / 0.757 rev/s vs UP 0.305 / 0.482 / 0.754: the same within 2 %. The DOWN shortfall is not a speed
+  difference. Rig DOWN mm/turn on the taped dish 4.94 / 4.88 / 4.81 (sim -10 / -9 / -9 %). The 6 Dec replay used the
+  same speed table for both directions, so its numbers stand. Open: strip asymmetry (unmeasured magnetisation profile).
 
 ## 3D model (reduced order)
 

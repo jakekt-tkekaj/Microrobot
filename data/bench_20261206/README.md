@@ -67,15 +67,17 @@ Phone video (IMG_5580.mov, 18:23, not in the repo — 79 MB) of the cube with bl
 `bench_windows/spin_for_video.py` spun UP for 8 s at each command (`spin_video_timing.csv`). The tape centroid's angle about
 the fitted rotation centre was tracked frame by frame (`side/spin_video_tape_angle.csv`), fit rms 5–16 deg.
 
-| spin cmd | magnet rev/s (UP) | UP mm/turn | DOWN mm/turn* |
-|---|---|---|---|
-| 25 % | 0.305 | 4.81 | 4.86 |
-| 35 % | 0.482 | 4.85 | 4.94 |
-| 50 % | 0.754 | 4.51 | 4.83 |
-| 75 % | 0.758 | 4.67 | 5.02 |
-| 100 % | 0.762 | 4.72 | 4.98 |
+| spin cmd | magnet rev/s UP | magnet rev/s DOWN | UP mm/turn | DOWN mm/turn |
+|---|---|---|---|---|
+| 25 % | 0.305 | 0.300 | 4.81 | 4.94 |
+| 35 % | 0.482 | 0.488 | 4.85 | 4.88 |
+| 50 % | 0.754 | 0.757 | 4.51 | 4.81 |
+| 75 % | 0.758 | 0.757 | 4.67 | 5.03 |
+| 100 % | 0.762 | 0.756 | 4.72 | 5.02 |
 
-\* DOWN rev/s not filmed; assumes the UP rate (on 5 Dec, Hall data had DOWN ~5.6 % faster, which would lower these ~5 %).
+DOWN filmed separately (IMG_5581.mov, 20:09; `bench_windows/spin_video_rate.py` reproduces the UP numbers to 0.001 rev/s).
+**The magnet turns at the same speed both ways (within 2 %)**, so the faster DOWN rolling is not a faster DOWN spin:
+on the taped dish the strip travels 1–7 % more per turn DOWN than UP.
 - The servo saturates at ~0.76 rev/s from 50 % up: **25 / 35 / 50 % are the three distinct actuation conditions** (0.31 / 0.48 / 0.75 rev/s).
 - Distance per turn is **flat with speed, ~4.5–4.9 mm**, close to the ring's own circumference (π × 1.47 mm ≈ 4.62 mm): near
   no-slip rolling, consistent with the side view's ~345 deg body rotation per 360 deg magnet turn.
@@ -92,3 +94,11 @@ ring-coverage code. 9 held positions (rest + 8 steps):
 - **Body rotation:** both follow the magnet: rig 345 deg, sim 434 deg over 8 pulses (each nominally 0.184 s at 0.758 rev/s
   ≈ 50 deg; the servo's spin-up in a short pulse is not measured, so the rig's magnet likely turned less than 400 deg).
   The rig's opening turns the other way in the image because the camera looks from the opposite side (mirrored).
+
+## Follow-up: DOWN magnet speed (20:09)
+The DOWN video shows the magnet spins at the same rate both ways (0.300 / 0.488 / 0.757 rev/s vs UP 0.305 / 0.482 / 0.754).
+So the DOWN excess (rig 1–7 % more per turn DOWN; simulator, which is nearly symmetric, 9–10 % short on DOWN, 2–9 % on UP)
+is **not** a speed difference. On 5 Dec the Hall sensor had read DOWN 5.6 % faster; that day's power supply or servo
+may have differed. Remaining candidates: an asymmetry of the strip itself (its magnetisation profile or curl shape is
+not mirror-symmetric, and the model's profile is from Hu et al., not measured), or the 2.2 deg tilt acting with
+lower friction during the coast (not reproduced in the model).

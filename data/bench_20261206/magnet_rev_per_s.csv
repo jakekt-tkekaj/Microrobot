@@ -1,6 +1,6 @@
-spin_pct,rev_per_s_UP,deg_per_s,video_window_s,method
-25,0.305,109.8,11.67-19.71,"phone video IMG_5580.mov, blue tape centroid angle about the fitted rotation centre, linear fit excluding first/last 0.6 s"
-35,0.482,173.4,23.68-31.91,"phone video IMG_5580.mov, blue tape centroid angle about the fitted rotation centre, linear fit excluding first/last 0.6 s"
-50,0.754,271.4,35.61-44.05,"phone video IMG_5580.mov, blue tape centroid angle about the fitted rotation centre, linear fit excluding first/last 0.6 s"
-75,0.758,273.1,47.78-56.19,"phone video IMG_5580.mov, blue tape centroid angle about the fitted rotation centre, linear fit excluding first/last 0.6 s"
-100,0.762,274.3,59.89-68.22,"phone video IMG_5580.mov, blue tape centroid angle about the fitted rotation centre, linear fit excluding first/last 0.6 s"
+spin_pct,rev_per_s_UP,rev_per_s_DOWN,deg_per_s,video_window_s,method
+25,0.305,0.3,109.8,11.67-19.71,"phone video IMG_5580.mov (UP) / IMG_5581.mov (DOWN), blue tape centroid angle about the fitted rotation centre, linear fit excluding first/last 0.6 s"
+35,0.482,0.488,173.4,23.68-31.91,"phone video IMG_5580.mov (UP) / IMG_5581.mov (DOWN), blue tape centroid angle about the fitted rotation centre, linear fit excluding first/last 0.6 s"
+50,0.754,0.757,271.4,35.61-44.05,"phone video IMG_5580.mov (UP) / IMG_5581.mov (DOWN), blue tape centroid angle about the fitted rotation centre, linear fit excluding first/last 0.6 s"
+75,0.758,0.757,273.1,47.78-56.19,"phone video IMG_5580.mov (UP) / IMG_5581.mov (DOWN), blue tape centroid angle about the fitted rotation centre, linear fit excluding first/last 0.6 s"
+100,0.762,0.756,274.3,59.89-68.22,"phone video IMG_5580.mov (UP) / IMG_5581.mov (DOWN), blue tape centroid angle about the fitted rotation centre, linear fit excluding first/last 0.6 s"
