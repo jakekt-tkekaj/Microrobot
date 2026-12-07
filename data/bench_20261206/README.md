@@ -61,3 +61,22 @@ Still open: a ruler check of the ~29 mm magnet-top-to-dish gap would confirm the
 Photos: `photo1–3` rig with the camera top-down (overhead, servos INJORA 35 kg 360 continuous pitch + DS3245 270 deg yaw),
 `photo5, photo7` rig with the camera in the side position (Arduino Uno + breadboard wiring), `photo4, photo6` ruler held in
 the magnet's vertical plane above the dish with the curled strip visible.
+
+## Magnet speed (replaces the missing Hall sensor) — `magnet_rev_per_s.csv`, `figures/mm_per_turn_vs_rev_per_s.png`
+Phone video (IMG_5580.mov, 18:23, not in the repo — 79 MB) of the cube with blue tape on one face, while
+`bench_windows/spin_for_video.py` spun UP for 8 s at each command (`spin_video_timing.csv`). The tape centroid's angle about
+the fitted rotation centre was tracked frame by frame (`side/spin_video_tape_angle.csv`), fit rms 5–16 deg.
+
+| spin cmd | magnet rev/s (UP) | UP mm/turn | DOWN mm/turn* |
+|---|---|---|---|
+| 25 % | 0.305 | 4.81 | 4.86 |
+| 35 % | 0.482 | 4.85 | 4.94 |
+| 50 % | 0.754 | 4.51 | 4.83 |
+| 75 % | 0.758 | 4.67 | 5.02 |
+| 100 % | 0.762 | 4.72 | 4.98 |
+
+\* DOWN rev/s not filmed; assumes the UP rate (on 5 Dec, Hall data had DOWN ~5.6 % faster, which would lower these ~5 %).
+- The servo saturates at ~0.76 rev/s from 50 % up: **25 / 35 / 50 % are the three distinct actuation conditions** (0.31 / 0.48 / 0.75 rev/s).
+- Distance per turn is **flat with speed, ~4.5–4.9 mm**, close to the ring's own circumference (π × 1.47 mm ≈ 4.62 mm): near
+  no-slip rolling, consistent with the side view's ~345 deg body rotation per 360 deg magnet turn.
+- Caveat: the video was taken ~2 h after the rolls (supply drift possible); 5 Dec Hall gave 0.679 rev/s at 75 %.
