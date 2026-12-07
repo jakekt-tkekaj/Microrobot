@@ -19,7 +19,7 @@
 [PASS] Progress every magnet rotation (same direction): dx per turn [mm]: -4.02, -3.98, -3.99, -3.95
 [PASS] Magnet CW -> field CCW -> robot rolls CCW, to -x: dtheta 4.16 rev, dx -15.96 mm
 [PASS] M_net follows B (lag bounded): lag mean -0.5 deg, max |lag| 4.7 deg
-[PASS] Performance (>= 0.8x real time at defaults): 571,610 physics steps/s at dt=3.00 us (1.71x real time, numba=True)
+[PASS] Performance (>= 0.8x real time at defaults): 539,431 physics steps/s at dt=3.00 us (1.62x real time, numba=True)
 [PASS] Stiffer sheet (E=50 kPa): less deformation, still rolls: curvature err 7.3% vs 14.6% at 8.45 kPa, dtheta 1.05 rev, slip ratio 0.006
 [PASS] Reversed magnet rotation reverses rolling: dx 7.89 mm, dtheta -2.09 rev, slip 0.009
 [PASS] Frictionless substrate: spins without rolling (contact slides, slip ratio > 0.8): dtheta 1.52 rev, slip ratio 0.98 (info: net dx 184.7 mm is frictionless sliding under the lateral magnetic force; not asserted)
@@ -37,4 +37,4 @@
 [PASS] Operator-assisted experiment (magnet x follows robot, not a design-doc setup): 12 turns: body 11.51 rev, dx -44.5 mm, slip ratio 0.017, |dx|/(L*rev) 1.046
 [PASS] History memory is bounded (thinned 2x at cap, newest kept): 253 samples stored for 1.5 s at cap 500
 [PASS] GUI controls drive the solver (debounce, ramps, paused edits, follow, reset): L 3.7 -> 4.5 mm after drag, depth 30 mm, follow tracks robot, reset t=0.005 s
-39/39 tests passed in 80.4 s
+39/39 tests passed in 87.0 s

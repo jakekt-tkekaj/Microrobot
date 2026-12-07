@@ -1,6 +1,6 @@
 # Microrobot
 
-> **Taking over? Start with [`HANDOFF.md`](HANDOFF.md):** status, the 6 Dec bench plan, and what to do next.
+> **Taking over, or a new Claude with no history? Start with [`HANDOFF.md`](HANDOFF.md):** status, the 6 Dec bench plan, what to do next, and the conventions already settled. This repo is the complete project: everything from the original working folder except the Python `.venv` (rebuild it with pip, see "How to run").
 
 Website URL: https://jakekt-tkekaj.github.io/Microrobot/ME491Website.html
 

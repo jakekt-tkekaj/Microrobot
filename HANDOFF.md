@@ -9,6 +9,17 @@ browser simulator.
 **bench session on Sat 6 Dec**. It collects the data the rubric still needs, then that data gets
 analysed and folded into the simulator, website and slides. The presentation is **Mon 8 Dec**.
 
+**Repo completeness (checked Sat 6 Dec, 2 pm HST):** this repo now holds everything from Owen's working folder
+except the Python virtualenv (`.venv`, rebuild it with pip, see README "How to run") and a few scratch files.
+That means every script, both firmware versions, all calibrations and learned models, the simulators and every log
+up to 5 Dec 18:00 HST. **No 6 Dec bench data exists yet.** When the bench runs, new logs land in
+`vision/logs/` (see `vision/logs/README.txt`).
+
+### If you are a fresh Claude on another account
+You have none of the earlier conversation, project memory or claude.ai artifacts; this file *is* that memory.
+Read this file, then `README.md`, then `vision/BENCH_2026-12-06.md`. Don't redo finished work (sections 3 and 7).
+Ask the user for what only they know (section 9) instead of guessing.
+
 ---
 
 ## 1. The project in five lines
@@ -110,6 +121,10 @@ New logs land in `vision/logs/`. Copy the ones worth keeping into `data/logs/` (
 - **The simulator is already embedded** (friend's commit `d7f421a`, 5 Dec 22:08). The Simulation section of `ME491Website.html` iframes
   `simulator_web/index.html`, and the accent colour is now #6cbca8. Check it loads at https://jakekt-tkekaj.github.io/Microrobot/simulator_web/
   (static files only; three.js comes from unpkg, so it needs a connection). The site stays `ME491Website.html`: a rename to `index.html` was tried and reverted.
+- **The website page is password-protected** (friend's commit `f3c3c0d`, 5 Dec 22:34): `ME491Website.html` is now an
+  AES-GCM encrypted blob, so you can't edit its text in place. The plain source and the password are with whoever made
+  that commit; ask for them before editing. The previous plain version is in git at `c044587:ME491Website.html`.
+  `simulator_web/` is not encrypted and has a `noindex` tag.
 - Five sections: Design, Fabrication, Modeling & simulation, Experiments, Comparison.
   - Ready-made figures are in `data/figures/`.
   - The validation table and "Assumptions and limits" text are already written inside `simulator_web/index.html` (reuse them).
