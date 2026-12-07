@@ -75,6 +75,8 @@ DEFAULTS = dict(
     tau_visc=1e-4,       # Kelvin-Voigt time of the elastomer [s] (loss tangent ~0.1 at ~150 Hz)
     x0_mm=0.0,           # initial robot x [mm]
     g=9.81,
+    tilt_deg=0.0,        # substrate tilt in the rolling plane [deg]; > 0 = downhill toward +x (the rig is level-mounted
+                         #   on a slope: only gravity's direction changes, the magnet-substrate geometry does not)
     obs_x_mm=0.0,        # rigid step obstacle (box on the substrate): left face x [mm]
     obs_w_mm=0.0,        #   width along x [mm] (top surface length)
     obs_h_mm=0.0,        #   height [mm]; 0 = no obstacle (flat substrate, the validated default)
@@ -85,8 +87,8 @@ REBUILD_KEYS = {"L_mm", "w_mm", "h_um", "arc_deg", "beta_deg", "n_seg", "rho", "
 
 # packed parameter vector indices (passed to the compiled kernel)
 (I_DS, I_KS, I_KB, I_CS, I_CB, I_TURN0, I_H, I_KC, I_CC, I_G, I_MMAG,
- I_CX, I_CZ, I_CAIR, I_MU, I_OX0, I_OX1, I_OH) = range(18)
-NP = 18
+ I_CX, I_CZ, I_CAIR, I_MU, I_OX0, I_OX1, I_OH, I_GX) = range(19)
+NP = 19
 
 
 # ----------------------------------------------------------------------------- kernels
@@ -134,12 +136,13 @@ def compute_forces(x, v, P, psi, mvol, mass, sp, sm, F, Fm, tq, phi, om, il, T):
     """Total nodal force F (and potential energy). Fm/tq: magnetic force / torque per dipole."""
     N = x.shape[0]; E = N - 1
     ds = P[I_DS]; ks = P[I_KS]; kb = P[I_KB]; cs = P[I_CS]; cb = P[I_CB]
-    turn0 = P[I_TURN0]; h = P[I_H]; kc = P[I_KC]; cc = P[I_CC]; g = P[I_G]; cair = P[I_CAIR]
+    turn0 = P[I_TURN0]; h = P[I_H]; kc = P[I_KC]; cc = P[I_CC]; g = P[I_G]; cair = P[I_CAIR]; gx = P[I_GX]
     U = 0.0
     for i in range(N):
         F[i, 0] = -cair * v[i, 0]
+        F[i, 0] += mass[i] * gx                          # gravity along a tilted substrate (tilt_deg)
         F[i, 1] = -cair * v[i, 1] - mass[i] * g          # gravity
-        U += mass[i] * g * x[i, 1]
+        U += mass[i] * (g * x[i, 1] - gx * x[i, 0])
     # --- segments: axial spring (+damping), angle, angular rate
     for e in range(E):
         dx = x[e + 1, 0] - x[e, 0]; dz = x[e + 1, 1] - x[e, 1]
@@ -321,7 +324,8 @@ class Sim:
         P[I_H] = h
         P[I_KC] = 5.0 * P[I_KS]
         P[I_CC] = P[I_KC] * p["tau_visc"]
-        P[I_G] = p["g"]
+        P[I_G] = p["g"] * math.cos(math.radians(p["tilt_deg"]))      # normal to the substrate
+        P[I_GX] = p["g"] * math.sin(math.radians(p["tilt_deg"]))     # along +x (downhill toward +x for tilt > 0)
         a = p["cube_mm"] * 1e-3; k = int(p["mag_sub"])
         P[I_MMAG] = p["Br"] * a ** 3 / MU0 / k ** 3        # moment of each sub-dipole
         P[I_CX] = p["magnet_x_mm"] * 1e-3

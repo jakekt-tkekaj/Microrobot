@@ -1,0 +1,15 @@
+{
+ "note": "D6: dish tilt (measured 2.2 deg along the rolling line, 0.9 deg across, 6 Dec 2026). Measured strip L 3.31, w 1.40, h 190 um, arc 257 deg; depth 38.4815 mm; Br 1.10 T. tilt_deg > 0 = downhill toward +x. 6 whole magnet turns at 0.754 rev/s unless noted.",
+ "mu_1.0": [
+  {"tilt_deg": 0.0, "up_mm_per_turn": 4.407, "down_mm_per_turn": 4.366, "slip_up_pct": 0.59, "slip_down_pct": 0.37},
+  {"tilt_deg": 2.2, "up_mm_per_turn": 4.402, "down_mm_per_turn": 4.371, "slip_up_pct": 0.65, "slip_down_pct": 0.34},
+  {"tilt_deg": -2.2, "up_mm_per_turn": 4.412, "down_mm_per_turn": 4.362, "slip_up_pct": 0.53, "slip_down_pct": 0.43}
+ ],
+ "low_friction_0.7rev_s_4turns": [
+  {"mu": 0.3, "tilt_deg": 2.2, "up_mm_per_turn": 0.046, "down_mm_per_turn": 0.703, "slip_pct": 50},
+  {"mu": 0.3, "tilt_deg": -2.2, "up_mm_per_turn": 0.266, "down_mm_per_turn": 0.473, "slip_pct": 53},
+  {"mu": 0.15, "tilt_deg": 2.2, "up_mm_per_turn": 0.135, "down_mm_per_turn": 0.058, "slip_pct": 93},
+  {"mu": 0.15, "tilt_deg": -2.2, "up_mm_per_turn": 0.165, "down_mm_per_turn": 0.051, "slip_pct": 92}
+ ],
+ "conclusion": "The tilt changes the distance per turn by about 0.1 %: the spinning magnet locks the strip's rotation and the slope's pull (0.038 of the weight) is far below the friction limit at mu 1. Lower friction makes the strip spin in place (less travel), never more. Neither tilt nor friction reproduces the 5 Dec DOWN moves of up to 5.9 mm per turn (more than the ~4.6 mm ring circumference); that excess stays unexplained (candidates: DOWN magnet speed higher than the Hall calibration on that day, a different strip shape on 5 Dec, or tracking of the strip near the magnet disc)."
+}

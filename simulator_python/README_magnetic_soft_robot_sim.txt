@@ -82,6 +82,10 @@ Coordinates: x right, z up, substrate top at z = 0. Angles are CCW in the view (
     a uniform field holds that shape rather than bending it (arc = 360 deg reproduces Hu exactly).
     Joint material angle = mean of the two adjacent segment angles, so each dipole rotates with the
     material and is never re-programmed. |M_net| = 63 uA m^2 (Hu et al. Fig. 1: 62 uA m^2).
+  - Substrate tilt (tilt_deg, added 2026-12-06): gravity split into a part normal to the substrate and a part
+    along +x in the rolling plane (> 0 = downhill toward +x); the magnet-substrate geometry is unchanged (the rig
+    sits on the slope). At the rig's measured 2.2 deg it changes mm per turn by ~0.1 % (compare_results/
+    tilt_study_20261206.json). Default 0.
   - Friction mu = 1.0 default: an ASSUMPTION (silicone elastomers on smooth rigid substrates are
     commonly mu ~ 1; no measured value for this robot/substrate pair). It was raised from 0.6 after the
     in-place test stalled at 0.6; the boundary 0.6 < mu* < 0.7 is reported and tested. Slider 0-1.5.

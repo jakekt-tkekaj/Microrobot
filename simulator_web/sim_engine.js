@@ -40,6 +40,8 @@ export const DEFAULTS = {
   tau_visc: 1e-4,
   x0_mm: -6, y0_mm: 0,  // robot start in the world x-y plane [mm]
   g: 9.81,
+  tilt_deg: 0,          // dish tilt [deg] (measured 6 Dec: 2.2 along the rolling line, 0.9 across); the rig sits on
+  tilt_dir_deg: 0,      //   the slope, so only gravity's direction changes. tilt_dir = world heading of downhill [deg]
 };
 
 function wrap(a) {
@@ -105,6 +107,11 @@ export class MagSim {
     const yaw = p.yaw_deg * Math.PI / 180;
     this.u = [Math.cos(yaw), Math.sin(yaw)];
     this.nrm = [-Math.sin(yaw), Math.cos(yaw)];
+    // gravity on a tilted dish: normal part gn, in-plane part gs (along +s), lateral part ge (along nrm)
+    const tilt = (p.tilt_deg || 0) * Math.PI / 180, td = (p.tilt_dir_deg || 0) * Math.PI / 180;
+    this.gn = p.g * Math.cos(tilt);
+    this.gs = p.g * Math.sin(tilt) * Math.cos(td - yaw);
+    this.ge = p.g * Math.sin(tilt) * Math.sin(td - yaw);
   }
 
   // ------------------------------------------------------------------ geometry
@@ -262,9 +269,9 @@ export class MagSim {
     const N = this.N, E = N - 1, x = this.x, v = this.v, F = this.F, T = this.T;
     const phi = this.phi, om = this.om, il = this.il;
     const ds = this.ds, ks = this.ks, kb = this.kb, cs = this.cs, cb = this.cb, turn0 = this.turn0;
-    const h = this.h, kc = this.kc, cc = this.cc, g = this.p.g, cair = this.cair;
+    const h = this.h, kc = this.kc, cc = this.cc, g = this.gn, gs = this.gs, cair = this.cair;
     for (let i = 0; i < N; i++) {
-      F[2 * i] = -cair * v[2 * i];
+      F[2 * i] = -cair * v[2 * i] + this.mass[i] * gs;
       F[2 * i + 1] = -cair * v[2 * i + 1] - this.mass[i] * g;
     }
     for (let e = 0; e < E; e++) {
@@ -311,7 +318,7 @@ export class MagSim {
         F[2 * j] += f * nx; F[2 * j + 1] += f * nz; F[2 * i] -= f * nx; F[2 * i + 1] -= f * nz;
       }
     }
-    this.Fy = Fy;
+    this.Fy = Fy + this.Mtot * this.ge;           // + lateral gravity on a tilted dish
   }
 
   // ------------------------------------------------------------------ integrator (same as Python run_steps)

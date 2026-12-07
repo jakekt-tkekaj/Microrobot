@@ -24,7 +24,7 @@ const DISH_R = 29.8, DISH_H = 15.2;
 const BASE = {
   speed_up: 0.679, speed_down: 0.717, depth_mm: 38.48, Br: 1.10, cube_mm: 19.05, magnet_angle_deg: 0,
   L_mm: 3.31, w_mm: 1.40, h_um: 190, E_kPa: 8.45, M_kA: 62, arc_deg: 257, beta_deg: 45, rho: 1830, mu: 1.0,
-  x0_mm: -3.5, y0_mm: 3.0,
+  x0_mm: -3.5, y0_mm: 3.0, tilt_deg: 0, tilt_dir_deg: 0,
 };
 const SHEET = { L_mm: 3.7, w_mm: 1.5, arc_deg: 1, beta_deg: 0, speed_up: 0.68, speed_down: 0.68 };
 const STEP = { type: 'box', x0: -3, x1: 3, y0: -8, y1: 8, h: 1.9 };

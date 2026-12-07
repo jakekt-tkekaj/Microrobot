@@ -21,6 +21,11 @@ for (const [lab, w, want] of [['UP', -0.754, 4.407], ['DOWN', 0.754, 4.366]]) {
   const q = roll({ omega_rev: w, depth_mm: 38.4815, x0_mm: 0, y0_mm: 0, yaw_deg: 0 }, 6 / 0.754);
   check(`measured strip (defaults), Python ${lab} 0.754 rev/s (${want} mm/turn)`, Math.abs(q.mm_per_turn - want) / want < 0.01, q.mm_per_turn.toFixed(3));
 }
+// tilted dish (6 Dec: 2.2 deg along the rolling line), downhill along +s at yaw 0; Python tilt_deg +2.2: UP 4.402 mm/turn
+{
+  const q = roll({ omega_rev: -0.754, depth_mm: 38.4815, x0_mm: 0, y0_mm: 0, yaw_deg: 0, tilt_deg: 2.2, tilt_dir_deg: 0 }, 6 / 0.754);
+  check('tilted dish 2.2 deg, Python UP 0.754 rev/s (4.402 mm/turn)', Math.abs(q.mm_per_turn - 4.402) / 4.402 < 0.01, q.mm_per_turn.toFixed(3));
+}
 // direction follows the yaw plane
 for (const yaw of [-90, 0, 60]) {
   const s = new MagSim({ omega_rev: 0.679, x0_mm: 0, y0_mm: 0, yaw_deg: planeFromYaw(yaw) }); const c0 = s.comWorld(); s.advance(3); const c1 = s.comWorld();

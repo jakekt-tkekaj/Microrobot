@@ -58,6 +58,14 @@ To rebuild the CAD: `tools/build_glb.mjs` needs `npm i @gltf-transform/core @glt
   went up to 5.9 mm/turn, more than the ring circumference (~4.6 mm): sliding on the bare dish, likely helped by the
   measured 2.2 deg dish tilt (not modelled yet). The old inferred L 4.9 mm had absorbed this.
 
+## Update 6 Dec 2026 (D6): dish tilt
+- New inputs `tilt_deg` (slope) and `tilt_dir_deg` (world heading of downhill); the rig sits on the slope, so only
+  gravity's direction changes. Python has `tilt_deg` in the rolling plane. Both agree (2.2 deg: UP 4.402 mm/turn).
+- Result (`simulator_python/compare_results/tilt_study_20261206.json`): the measured 2.2 deg tilt changes the distance
+  per turn by ~0.1 %. Lower friction makes the strip spin in place (less travel), never more. So neither explains the
+  5 Dec DOWN moves of up to 5.9 mm/turn; that excess stays open. Default tilt is 0 (direction on the rig not mapped).
+- Checks: `node tools/test_engine.mjs` 14/14, `python magnetic_soft_robot_sim.py --test` 39/39.
+
 ## 3D model (reduced order)
 
 The sheet's deformation, rolling and contact are computed in the vertical plane the magnet spins in (the
