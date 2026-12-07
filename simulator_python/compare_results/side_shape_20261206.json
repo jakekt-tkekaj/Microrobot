@@ -1,0 +1,133 @@
+{
+ "stroke_px": 5.85,
+ "mm_per_px": 0.050761,
+ "pulse_s": 0.184,
+ "rev_s": 0.758,
+ "geometry": {
+  "L_mm": 3.31,
+  "w_mm": 1.4,
+  "h_um": 190.0,
+  "arc_deg": 257.0,
+  "depth_mm": 38.4815,
+  "Br": 1.1
+ },
+ "steps": [
+  {
+   "segment": "rest (magnet still)",
+   "curl_cov_deg": 310.0,
+   "R_cov_mm": 0.696,
+   "gap_dir_deg": 350.0,
+   "curl_nodes_deg": 278.8,
+   "R_nodes_mm": 0.678,
+   "gap_nodes_deg": 355.3,
+   "x_mm": -0.055,
+   "rig_curl_deg": 290.0,
+   "rig_R_mm": 0.741,
+   "rig_gap_dir_deg": 90.0
+  },
+  {
+   "segment": "step 1/8: magnet +45 deg",
+   "curl_cov_deg": 280.0,
+   "R_cov_mm": 0.774,
+   "gap_dir_deg": 55.0,
+   "curl_nodes_deg": 247.0,
+   "R_nodes_mm": 0.763,
+   "gap_nodes_deg": 64.8,
+   "x_mm": -0.777,
+   "rig_curl_deg": 360.0,
+   "rig_R_mm": 0.829,
+   "rig_gap_dir_deg": 85.0
+  },
+  {
+   "segment": "step 2/8: magnet +90 deg",
+   "curl_cov_deg": 280.0,
+   "R_cov_mm": 0.782,
+   "gap_dir_deg": 85.0,
+   "curl_nodes_deg": 244.3,
+   "R_nodes_mm": 0.77,
+   "gap_nodes_deg": 90.6,
+   "x_mm": -0.994,
+   "rig_curl_deg": 310.0,
+   "rig_R_mm": 0.736,
+   "rig_gap_dir_deg": 0.0
+  },
+  {
+   "segment": "step 3/8: magnet +135 deg",
+   "curl_cov_deg": 280.0,
+   "R_cov_mm": 0.767,
+   "gap_dir_deg": 125.0,
+   "curl_nodes_deg": 249.4,
+   "R_nodes_mm": 0.756,
+   "gap_nodes_deg": 126.8,
+   "x_mm": -1.304,
+   "rig_curl_deg": 330.0,
+   "rig_R_mm": 0.731,
+   "rig_gap_dir_deg": 300.0
+  },
+  {
+   "segment": "step 4/8: magnet +180 deg",
+   "curl_cov_deg": 320.0,
+   "R_cov_mm": 0.696,
+   "gap_dir_deg": 215.0,
+   "curl_nodes_deg": 278.5,
+   "R_nodes_mm": 0.677,
+   "gap_nodes_deg": 220.8,
+   "x_mm": -2.408,
+   "rig_curl_deg": 310.0,
+   "rig_R_mm": 0.733,
+   "rig_gap_dir_deg": 270.0
+  },
+  {
+   "segment": "step 5/8: magnet +225 deg",
+   "curl_cov_deg": 290.0,
+   "R_cov_mm": 0.729,
+   "gap_dir_deg": 260.0,
+   "curl_nodes_deg": 261.9,
+   "R_nodes_mm": 0.716,
+   "gap_nodes_deg": 265.2,
+   "x_mm": -3.049,
+   "rig_curl_deg": 360.0,
+   "rig_R_mm": 0.679,
+   "rig_gap_dir_deg": 265.0
+  },
+  {
+   "segment": "step 6/8: magnet +270 deg",
+   "curl_cov_deg": 290.0,
+   "R_cov_mm": 0.735,
+   "gap_dir_deg": 280.0,
+   "curl_nodes_deg": 260.2,
+   "R_nodes_mm": 0.72,
+   "gap_nodes_deg": 281.8,
+   "x_mm": -3.387,
+   "rig_curl_deg": 310.0,
+   "rig_R_mm": 0.707,
+   "rig_gap_dir_deg": 170.0
+  },
+  {
+   "segment": "step 7/8: magnet +315 deg",
+   "curl_cov_deg": 310.0,
+   "R_cov_mm": 0.698,
+   "gap_dir_deg": 350.0,
+   "curl_nodes_deg": 277.5,
+   "R_nodes_mm": 0.681,
+   "gap_nodes_deg": 356.7,
+   "x_mm": -4.427,
+   "rig_curl_deg": 280.0,
+   "rig_R_mm": 0.772,
+   "rig_gap_dir_deg": 105.0
+  },
+  {
+   "segment": "step 8/8: magnet +360 deg",
+   "curl_cov_deg": 280.0,
+   "R_cov_mm": 0.777,
+   "gap_dir_deg": 65.0,
+   "curl_nodes_deg": 246.3,
+   "R_nodes_mm": 0.765,
+   "gap_nodes_deg": 69.3,
+   "x_mm": -5.172,
+   "rig_curl_deg": 300.0,
+   "rig_R_mm": 0.741,
+   "rig_gap_dir_deg": 105.0
+  }
+ ]
+}

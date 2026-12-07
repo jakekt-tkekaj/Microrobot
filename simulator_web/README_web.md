@@ -66,6 +66,12 @@ To rebuild the CAD: `tools/build_glb.mjs` needs `npm i @gltf-transform/core @glt
   5 Dec DOWN moves of up to 5.9 mm/turn; that excess stays open. Default tilt is 0 (direction on the rig not mapped).
 - Checks: `node tools/test_engine.mjs` 14/14, `python magnetic_soft_robot_sim.py --test` 39/39.
 
+## Update 6 Dec 2026 (D3): side-view shape
+- `simulator_python/side_shape_20261206.py`: rig's held magnet steps re-run on the measured strip, rendered as the side
+  camera sees it, measured with the rig's ring-coverage code. Ring radius: mean error 0.0 %, rms 6 %. Curl (camera
+  measure): −9 deg mean, rms 28 deg; true model curl 244–279 deg. Body follows the magnet in both (rig 345, sim 434 deg
+  over 8 pulses). Figure: `data/bench_20261206/figures/side_shape_sim_vs_rig.png`.
+
 ## 3D model (reduced order)
 
 The sheet's deformation, rolling and contact are computed in the vertical plane the magnet spins in (the

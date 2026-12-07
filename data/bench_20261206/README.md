@@ -80,3 +80,15 @@ the fitted rotation centre was tracked frame by frame (`side/spin_video_tape_ang
 - Distance per turn is **flat with speed, ~4.5–4.9 mm**, close to the ring's own circumference (π × 1.47 mm ≈ 4.62 mm): near
   no-slip rolling, consistent with the side view's ~345 deg body rotation per 360 deg magnet turn.
 - Caveat: the video was taken ~2 h after the rolls (supply drift possible); 5 Dec Hall gave 0.679 rev/s at 75 %.
+
+## D3 — side-view shape, simulator vs rig (`figures/side_shape_sim_vs_rig.png`, `simulator_python/compare_results/side_shape_20261206.json`)
+Same pulse sequence on the measured strip (`simulator_python/side_shape_20261206.py`); the simulated centreline is
+rendered at the camera scale with the stroke tuned to the rig's dark area (529 px at rest) and measured with the same
+ring-coverage code. 9 held positions (rest + 8 steps):
+- **Ring radius:** rig 0.68–0.83 mm (mean 0.741), sim 0.70–0.78 (mean 0.739): mean error 0.0 %, rms 6.3 %.
+- **Curl (as the camera measures it):** rig mean 304 deg (7 steps; 2 more read 360 where the gap blurs shut), sim 296 deg:
+  mean −9 deg, rms 28 deg. The model's true curl breathes **244–279 deg** with the magnet angle: the camera's blurred stroke
+  reads ~30 deg more closed than the real sheet. So the side view's 280–330 deg and the calipers' 257 deg agree.
+- **Body rotation:** both follow the magnet: rig 345 deg, sim 434 deg over 8 pulses (each nominally 0.184 s at 0.758 rev/s
+  ≈ 50 deg; the servo's spin-up in a short pulse is not measured, so the rig's magnet likely turned less than 400 deg).
+  The rig's opening turns the other way in the image because the camera looks from the opposite side (mirrored).
