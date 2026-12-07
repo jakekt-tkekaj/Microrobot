@@ -11,10 +11,27 @@
     "t_magnet": 0.8
   },
   "side": {
-    "mm_per_px": null,
-    "origin": null,
-    "ground": null,
-    "roi": null,
+    "mm_per_px": 0.050761,
+    "origin": [
+      200,
+      471
+    ],
+    "ground": [
+      [
+        200,
+        471
+      ],
+      [
+        1100,
+        471
+      ]
+    ],
+    "roi": [
+      150,
+      300,
+      1150,
+      471
+    ],
     "t_robot": 0.45,
     "t_magnet": 0.8
   },

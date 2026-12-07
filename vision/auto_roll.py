@@ -32,6 +32,7 @@ import cv2
 import numpy as np
 
 import strip_tracker as st
+from platform_io import find_arduino, open_camera, cam_backend, boost_priority
 
 HERE = Path(__file__).resolve().parent
 MODEL = HERE / "roll_model.json"
@@ -43,13 +44,14 @@ C_OK = (90, 200, 90)
 def set_pitch_speed(ser, pct):
     """gimbal_firmware_v2 only: set the pitch speed to pct % of full ("Snnn\n"); returns the board's
     reply ("SPEED 0.50") or None if there was none (old firmware ignores the command, speed stays 75 %)."""
-    ser.reset_input_buffer()
-    ser.write(f"S{int(round(pct)):03d}\n".encode("ascii"))
-    t_end, buf = time.time() + 0.8, b""
-    while time.time() < t_end:
-        buf += ser.read(ser.in_waiting or 1)
-        if b"SPEED" in buf and buf.endswith(b"\n"):
-            return buf.decode("ascii", "replace").strip().splitlines()[-1]
+    for _attempt in range(3):                  # the first command after a port-open reset can be lost
+        ser.reset_input_buffer()
+        ser.write(f"S{int(round(pct)):03d}\n".encode("ascii"))
+        t_end, buf = time.time() + 0.8, b""
+        while time.time() < t_end:
+            buf += ser.read(ser.in_waiting or 1)
+            if b"SPEED" in buf and buf.endswith(b"\n"):
+                return buf.decode("ascii", "replace").strip().splitlines()[-1]
     return None
 
 
@@ -64,10 +66,11 @@ class Gimbal:
         self.ser = None
         if not dry:
             import serial
-            port = port or sorted(glob.glob("/dev/cu.usbmodem*"))[0]
+            port = port or find_arduino()
             self.ser = serial.Serial(port, 115200, timeout=0)
             time.sleep(2.0)                       # Uno resets when the port opens
             self.speed_reply = set_pitch_speed(self.ser, speed_pct)
+            self.ser.write(b"A999\n"); time.sleep(0.05)      # firmware v3: no spin ramp, same timing as v2 / 5 Dec data
             if self.speed_reply is None and speed_pct != 75:
                 raise SystemExit("the board did not confirm the pitch speed: flash control/arduino gimbal_firmware_v2 first")
         self.alive = True
@@ -191,6 +194,7 @@ class RollModel:
 # ----------------------------------------------------------------------------- main
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--model-tag", default="", help="use a fresh model file roll_model_sNNN_<tag>.json (e.g. a session date)")
     ap.add_argument("--target", type=float, default=20.0, help="distance per run, mm (+ = the UP direction)")
     ap.add_argument("--runs", type=int, default=6, help="runs; the sign alternates so the strip returns")
     ap.add_argument("--tol", type=float, default=1.0, help="success band, mm")
@@ -204,6 +208,7 @@ def main():
     ap.add_argument("--pitch-speed", type=int, default=75,
                     help="pitch servo speed, %% of full (needs gimbal_firmware_v2 unless 75); each speed keeps its own model file")
     a = ap.parse_args()
+    boost_priority()
 
     S = st.load_settings()
     view = dict(S["top"])
@@ -217,18 +222,20 @@ def main():
         MODEL = HERE / "roll_model_sim.json"
     elif a.pitch_speed != 75:
         MODEL = HERE / f"roll_model_s{a.pitch_speed:03d}.json"     # 75 % keeps roll_model.json (the 12/05 sessions)
+    if a.model_tag and not a.sim:
+        MODEL = HERE / f"roll_model_s{a.pitch_speed:03d}_{a.model_tag}.json"   # fresh per-session model
     if a.reset_model and MODEL.exists():
         MODEL.unlink()
     model = RollModel()
     base_model = HERE / "roll_model.json"
-    if model.dir is None and not a.sim and MODEL != base_model and base_model.exists():
+    if model.dir is None and not a.sim and not a.model_tag and MODEL != base_model and base_model.exists():
         d0 = json.loads(base_model.read_text()).get("dir")     # rolling line is the same at any speed
         model.dir = None if d0 is None else np.array(d0)
     g = Gimbal(dry=a.sim, speed_pct=a.pitch_speed)
     if a.sim:
         cap = SimPlant(g, view["mm_per_px"])
     else:
-        cap = cv2.VideoCapture(a.cam, cv2.CAP_AVFOUNDATION)
+        cap = open_camera(a.cam)
         cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
         cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
     tr = st.Tracker(25)
@@ -359,7 +366,7 @@ def main():
         p = settle(1.0)
         if p is None:
             raise SystemExit("strip not found")
-        if model.dir is None:                     # first ever: probe to find the UP rolling direction
+        if model.dir is None or (model.fit(1) is None and model.fit(-1) is None):   # probe: direction + first speed sample
             state["phase"] = f"probe: UP {a.probe_s:.1f} s to find the rolling direction"
             p1 = timed_hold(+1, a.probe_s)
             if p1 is None:

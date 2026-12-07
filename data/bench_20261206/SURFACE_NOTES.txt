@@ -1,0 +1,3 @@
+2026-12-06 15:22 HST: dish floor taped on the inside for grip (cold room); paper sheet over the magnet disc for visibility. Runs from 15:22 on use this surface.
+2026-12-06 16:55 HST side camera: 0.04673 mm/px from a ruler stood in the strip's plane (214 px / 10 mm, autocorrelation of mm ticks, frame_ruler2.jpg); ground line assumed level at image row 510; ROI ends at the ground to cut the dish-floor reflection. Magnet cube not visible in the side view (magnet phase not measured).
+2026-12-06 17:11 HST side scale re-measured at the strip's position: 0.0508 mm/px (frame_ruler3.jpg).

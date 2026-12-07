@@ -32,6 +32,7 @@ from pathlib import Path
 
 import cv2
 import numpy as np
+from platform_io import find_arduino, open_camera, cam_backend
 
 HERE = Path(__file__).resolve().parent
 SETTINGS = HERE / "settings.json"
@@ -708,7 +709,7 @@ def open_source(args, fatal=True):
     if args.video:
         cap = cv2.VideoCapture(args.video)
     else:
-        backend = cv2.CAP_AVFOUNDATION if sys.platform == "darwin" else cv2.CAP_ANY
+        backend = cam_backend()
         cap = cv2.VideoCapture(args.cam, backend)
         cap.set(cv2.CAP_PROP_FRAME_WIDTH, args.width)
         cap.set(cv2.CAP_PROP_FRAME_HEIGHT, args.height)
@@ -723,7 +724,7 @@ def list_cameras(n=5):
     out = HERE / "camera_probe"
     out.mkdir(exist_ok=True)
     for i in range(n):
-        cap = cv2.VideoCapture(i, cv2.CAP_AVFOUNDATION if sys.platform == "darwin" else cv2.CAP_ANY)
+        cap = cv2.VideoCapture(i, cam_backend())
         if not cap.isOpened():
             print(f"[{i}] not available")
             continue

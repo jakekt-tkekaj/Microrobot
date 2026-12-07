@@ -42,11 +42,10 @@ _repo = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "vision",
 ap.add_argument("--logdir", default=_owen if os.path.isdir(_owen) else _repo)
 args = ap.parse_args()
 
-_ports = sorted(glob.glob("/dev/cu.usbmodem*"))
-if not _ports:
-    raise SystemExit("No Arduino found on /dev/cu.usbmodem* - is it plugged in?")
-ARDUINO_PORT = _ports[0]
-print(f"Using Arduino on {ARDUINO_PORT}")
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "vision"))
+from platform_io import find_arduino
+ARDUINO_PORT = find_arduino()   # macOS usbmodem, Windows COMx, or $ARDUINO_PORT
 arduino = serial.Serial(ARDUINO_PORT, 115200, timeout=0)
 time.sleep(2)            # Uno resets when the port opens
 arduino.reset_input_buffer()

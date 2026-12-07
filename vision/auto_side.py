@@ -30,6 +30,7 @@ import numpy as np
 
 import strip_tracker as st
 from auto_roll import Gimbal
+from platform_io import find_arduino, open_camera, cam_backend, boost_priority
 
 RATE_75 = {1: 244.0, -1: 258.0}       # deg/s at 75 % (Hall calibrations 12/05); other speeds: see segments file
 
@@ -43,6 +44,7 @@ def main():
     ap.add_argument("--roll-s", type=float, default=2.0)
     ap.add_argument("--skip-steps", action="store_true")
     a = ap.parse_args()
+    boost_priority()
 
     S = st.load_settings()
     view = dict(S["side"])
@@ -51,7 +53,7 @@ def main():
     speeds = [int(v) for v in a.speeds.split(",")]
     g = Gimbal(speed_pct=speeds[0])
     print("board:", g.speed_reply or "no speed reply (v1 firmware, 75 % only)", flush=True)
-    cap = cv2.VideoCapture(a.cam, cv2.CAP_AVFOUNDATION)
+    cap = open_camera(a.cam)
     cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
     cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
     tr = st.Tracker(25)

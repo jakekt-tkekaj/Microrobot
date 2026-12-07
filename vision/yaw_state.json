@@ -1,1 +1,1 @@
-{"yaw_deg": 0.0, "last_xy": [-0.014, -0.009], "note": "commanded yaw relative to the steering-map zero; kept by auto_curve.py"}
+{"yaw_deg": 3.51, "last_xy": [-3.518, -2.627], "note": "yaw at exit, for reference only: the Arduino re-centres yaw on every port open"}
