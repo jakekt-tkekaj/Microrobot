@@ -30,9 +30,9 @@ export const DEFAULTS = {
   Br: 1.10,             // remanence [T] (Hall-measured field is ~25 % below N52's 1.45 T)
   cube_mm: 19.05,       // 3/4 in cube
   mag_sub: 2,           // cube split into mag_sub^3 dipoles
-  L_mm: 4.9, w_mm: 1.7, h_um: 185, // our strip (curl dia ~1.66 mm on camera); Hu et al.: 3.7 / 1.5 / 185
+  L_mm: 3.31, w_mm: 1.40, h_um: 190, // our strip, calipers 6 Dec 2026 (was 4.9 / 1.7 / 185, inferred); Hu et al.: 3.7 / 1.5 / 185
   E_kPa: 8.45, rho: 1830, M_kA: 62,
-  arc_deg: 340,         // rest arc: 340 = curled ring (provided sample), ~1 = flat sheet
+  arc_deg: 257,         // rest arc: L / (pi x 1.47 mm side-view ring diameter) = 257 deg (was 340); ~1 = flat sheet
   beta_deg: 45,         // magnetisation phase beta_R (Hu et al.); 0 with a flat sheet = uniform axial M
   mu: 1.0,
   n_seg: 24,

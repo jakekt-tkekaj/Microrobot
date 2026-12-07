@@ -23,7 +23,7 @@ const DISH_R = 29.8, DISH_H = 15.2;
 // ------------------------------------------------------------------ parameters and presets
 const BASE = {
   speed_up: 0.679, speed_down: 0.717, depth_mm: 38.48, Br: 1.10, cube_mm: 19.05, magnet_angle_deg: 0,
-  L_mm: 4.9, w_mm: 1.7, h_um: 185, E_kPa: 8.45, M_kA: 62, arc_deg: 340, beta_deg: 45, rho: 1830, mu: 1.0,
+  L_mm: 3.31, w_mm: 1.40, h_um: 190, E_kPa: 8.45, M_kA: 62, arc_deg: 257, beta_deg: 45, rho: 1830, mu: 1.0,
   x0_mm: -3.5, y0_mm: 3.0,
 };
 const SHEET = { L_mm: 3.7, w_mm: 1.5, arc_deg: 1, beta_deg: 0, speed_up: 0.68, speed_down: 0.68 };
@@ -35,7 +35,7 @@ const rollRepeat = () => {
 };
 const PRESETS = [
   { id: 'rig', name: 'Our rig: roll UP 3 s, then DOWN 2.4 s (repeats)', view: 'dish',
-    note: 'The real setup: magnet 38.48 mm below the dish, our curled strip (L 4.9 mm), Hall-calibrated pitch speeds. Same press pattern as the closed-loop runs on 5 Dec.',
+    note: 'The real setup: magnet 38.48 mm below the dish, our curled strip (calipers: L 3.31 mm, w 1.40 mm, curl 257\u00b0), Hall-calibrated pitch speeds. Same press pattern as the closed-loop runs on 5 Dec.',
     params: {}, dir: 0, yaw: 0, schedule: rollRepeat() },
   { id: 'replay_closed_loop', name: 'Replay: closed-loop rolling, 8 runs (real video)', view: 'topcam', replay: 'closed_loop',
     note: 'The rig\'s logged commands drive the simulator; the orange path and the video are the real robot. Each press restarts the simulation from the measured position (untick below to let it run open loop).' },

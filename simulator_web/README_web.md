@@ -46,6 +46,18 @@ To rebuild the CAD: `tools/build_glb.mjs` needs `npm i @gltf-transform/core @glt
   - mean end-point error 0.6 to 0.8 mm
   - The simulator overshoots UP moves and undershoots DOWN moves in the steering map (+6 % and -12 %). The rig rolls DOWN farther than UP (5.9 vs 4.7 mm per turn), which the model does not explain. A tilted dish is the suspect.
 
+## Update 6 Dec 2026: measured strip geometry
+- Defaults now use the caliper-measured strip: L 3.31 mm, w 1.40 mm, h 190 um, rest curl 257 deg (from L and the
+  1.47 mm side-view ring diameter). Before: inferred L 4.9 mm, 1.7 mm, 185 um, 340 deg.
+- `tools/test_engine.mjs` keeps the Python-agreement checks on the old geometry (pinned) and adds the new one
+  (Python `predict_bench_20261206.py`: 4.407 UP / 4.366 DOWN mm/turn at 0.754 rev/s; engine 4.407 / 4.366). 13/13 pass.
+- 6 Dec bench (taped dish, three magnet speeds 0.305/0.482/0.754 rev/s from video): sim 4.38-4.51 mm/turn vs rig
+  4.51-4.85 UP (-2 to -9 %), 4.83-4.94 DOWN assuming the UP magnet speed (-9 to -10 %).
+- 5 Dec replays (`replay_validate.mjs`, bare dish) with the measured strip: mean distance error -15.5 % (steering map)
+  and -12.5 % (closed loop); UP -4 to -6 %, DOWN -21 to -28 %; heading rms unchanged 3.3-3.9 deg. The 5 Dec DOWN moves
+  went up to 5.9 mm/turn, more than the ring circumference (~4.6 mm): sliding on the bare dish, likely helped by the
+  measured 2.2 deg dish tilt (not modelled yet). The old inferred L 4.9 mm had absorbed this.
+
 ## 3D model (reduced order)
 
 The sheet's deformation, rolling and contact are computed in the vertical plane the magnet spins in (the
