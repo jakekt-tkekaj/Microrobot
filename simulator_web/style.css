@@ -106,3 +106,9 @@ html.embed .layout { height: calc(100vh - 46px); }
 html.embed button { background: #43233a; border-radius: 999px; padding: 5px 12px; }
 html.embed button.on, html.embed .k.active { background: var(--accent); color: #351a2b; border-color: var(--accent); }
 html.embed select, html.embed input { background: #43233a; }
+html.embed .layout { min-height: 0; }
+html.embed .panel { overscroll-behavior: auto; }
+html.embed .cards button.on { background: var(--accent); color: #351a2b; border-color: var(--accent); box-shadow: none; }
+html.embed .cards button.on span { color: #5b3346; }
+html.embed .zoomhint::before { content: "Ctrl/\2318 + "; }
+html.embed, html.embed body { height: 100%; overflow: hidden; }

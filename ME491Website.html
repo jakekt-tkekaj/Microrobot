@@ -6,6 +6,8 @@
 <meta name="description" content="Two-axis magnetic steering of a soft microrobot: a spinning cube magnet on a two-servo gimbal rolls a 3 mm silicone strip across a petri dish, tracked by an OpenCV camera, with an interactive 3D simulator.">
 <link rel="preconnect" href="https://api.fontshare.com">
 <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=roundo@400,500,600&display=swap">
+<link rel="stylesheet" href="simulator_web/site.css">
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.170.0/examples/jsm/"}}</script>
 <script>document.documentElement.classList.add('js')</script>
 <style>
 :root{
@@ -31,6 +33,7 @@
 html{scroll-behavior:smooth;scroll-padding-top:calc(var(--nav) + 12px);background:var(--bg);-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--step-body)/1.6 var(--font);text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
 img,video,svg,iframe{display:block;max-width:100%}
+img{height:auto}
 a{color:inherit;text-decoration-thickness:1.5px;text-underline-offset:3px}
 a:hover{text-decoration-thickness:2.5px}
 :focus-visible{outline:3px solid var(--hl);outline-offset:3px;border-radius:6px}
@@ -87,25 +90,25 @@ sub,sup{line-height:0}
 .hero .who b{color:var(--ink)}
 .hero .mob{display:none}
 @media(max-width:900px){.hero .mob{display:inline}}
-.stage{position:relative;height:100%;min-height:560px}
-.stage{--rs:min(98vh,940px,74vw);--cx:64%}
-.stage .big-ring{position:absolute;width:var(--rs);aspect-ratio:1;left:var(--cx);top:50%;translate:-50% -50%;color:var(--ink)}
-.stage .big-ring svg{width:100%;height:100%;animation:roll 26s linear infinite}
-.stage .disc{position:absolute;width:calc(var(--rs) * .6);aspect-ratio:1;left:var(--cx);top:50%;translate:-50% -50%;border-radius:50%;overflow:hidden;background:var(--deep)}
-.stage .disc{cursor:grab;touch-action:pan-y}
-.stage .disc:active{cursor:grabbing}
-.stage .disc .poster{position:absolute;inset:8%;width:84%;height:84%;object-fit:contain;transition:opacity .8s}
-.stage .disc.live .poster{opacity:0}
-.stage .disc canvas{position:absolute;inset:0;width:100%!important;height:100%!important;opacity:0;transition:opacity .8s}
-.stage .disc.live canvas{opacity:1}
-.stage .tag{position:absolute;z-index:3;display:flex;align-items:center;gap:.45em;left:var(--cx);bottom:clamp(18px,4vh,40px);translate:-50% 0;background:var(--bg);padding:.4em .9em;border-radius:999px;font-size:var(--step-small);white-space:nowrap}
+.hstage{position:relative;height:100%;min-height:560px}
+.hstage{--rs:min(98vh,940px,74vw);--cx:64%}
+.hstage .big-ring{position:absolute;width:var(--rs);aspect-ratio:1;left:var(--cx);top:50%;translate:-50% -50%;color:var(--ink)}
+.hstage .big-ring svg{width:100%;height:100%;animation:roll 26s linear infinite}
+.hstage .disc{position:absolute;width:calc(var(--rs) * .6);aspect-ratio:1;left:var(--cx);top:50%;translate:-50% -50%;border-radius:50%;overflow:hidden;background:var(--deep)}
+.hstage .disc{cursor:grab;touch-action:pan-y}
+.hstage .disc:active{cursor:grabbing}
+.hstage .disc .poster{position:absolute;inset:8%;width:84%;height:84%;object-fit:contain;transition:opacity .8s}
+.hstage .disc.live .poster{opacity:0}
+.hstage .disc canvas{position:absolute;inset:0;width:100%!important;height:100%!important;opacity:0;transition:opacity .8s}
+.hstage .disc.live canvas{opacity:1}
+.hstage .tag{position:absolute;z-index:3;display:flex;align-items:center;gap:.45em;left:var(--cx);bottom:clamp(18px,4vh,40px);translate:-50% 0;background:var(--bg);padding:.4em .9em;border-radius:999px;font-size:var(--step-small);white-space:nowrap}
 @keyframes roll{to{transform:rotate(360deg)}}
 @media(max-width:900px){
   .hero{grid-template-columns:1fr;min-height:0}
-  .stage{order:-1;min-height:0;height:min(92vw,520px)}
-  .stage{--rs:min(112vw,620px);--cx:50%;overflow:hidden;height:min(104vw,600px)!important}
+  .hstage{order:-1;min-height:0;height:min(92vw,520px)}
+  .hstage{--rs:min(112vw,620px);--cx:50%;overflow:hidden;height:min(104vw,600px)!important}
   .hero-copy{padding-top:28px}
-  .stage .tag{display:none}
+  .hstage .tag{display:none}
 }
 
 /* sections */
@@ -297,8 +300,7 @@ svg.fig .div{stroke:var(--line-tone);stroke-width:1.5}
 #modeling{background:var(--field);color:var(--field-ink)}
 #modeling .chap-head .lead{color:var(--field-ink)}
 .simstage{position:relative;margin:0 auto;max-width:1600px;padding:0 clamp(8px,2vw,28px)}
-.simstage .frame{border-radius:36px;overflow:hidden;background:var(--deep);box-shadow:none;outline:2px solid var(--field-2)}
-.simstage iframe{width:100%;height:clamp(720px,88vh,940px);border:0}
+.simstage{scroll-margin-top:calc(var(--nav) + 12px)}
 .simbar{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between;margin:18px auto 0;max-width:var(--wrap);padding:0 var(--gut)}
 .simbar p{margin:0;font-size:var(--step-small);color:var(--field-muted);max-width:70ch}
 .simsteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 34px}
@@ -352,13 +354,13 @@ html.js .gal ol{display:block}
 @media(max-width:520px){.marks{grid-template-columns:1fr}.marks .m:last-child{grid-column:span 1}.marks .m{min-height:0}}
 
 /* team */
-.inset{background:var(--field);color:var(--field-ink);border-radius:40px;padding:clamp(26px,4.5vw,64px);display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:clamp(26px,4vw,64px);align-items:center}
-.inset figure{max-width:440px}
+.teaminset{background:var(--field);color:var(--field-ink);border-radius:40px;padding:clamp(26px,4.5vw,64px);display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:clamp(26px,4vw,64px);align-items:center}
+.teaminset figure{max-width:440px}
 .people{display:grid;gap:22px}
 .people div{border-top:0}
 .people h3{margin:0 0 .25em}
 .people p{margin:0;color:var(--field-ink)}
-@media(max-width:860px){.inset{grid-template-columns:1fr}}
+@media(max-width:860px){.teaminset{grid-template-columns:1fr}}
 
 /* footer */
 footer{background:var(--deep);color:var(--field-ink);padding:clamp(60px,8vw,110px) 0 36px;overflow:hidden}
@@ -370,7 +372,7 @@ footer .meta a{color:var(--field-ink)}
 /* motion */
 html.js .rv{opacity:0;transform:translateY(24px);transition:opacity .8s var(--ease),transform .9s var(--ease);transition-delay:calc(var(--d,0) * 75ms)}
 html.js .rv.in{opacity:1;transform:none}
-html.js .shut{clip-path:inset(0 0 100% 0);transition:clip-path 1.1s var(--ease)}
+html.js .shut{overflow:hidden;clip-path:inset(0 0 100% 0);transition:clip-path 1.1s var(--ease)}
 html.js .shut > img,html.js .shut > video{transform:scale(1.12);transition:transform 1.4s var(--ease)}
 html.js .shut.in{clip-path:inset(0)}
 html.js .shut.in > img,html.js .shut.in > video{transform:none}
@@ -401,14 +403,14 @@ html.js .shut.in > img,html.js .shut.in > video{transform:none}
 <header class="hero">
   <div class="hero-copy">
     <h1 class="rv">Spin 2 Roll</h1>
-    <p class="lead rv" style="--d:1">Two-axis magnetic steering of a soft microrobot: a cube magnet spins under a petri dish, and a 3&nbsp;mm silicone strip rolls wherever we point it.</p>
+    <p class="lead rv" style="--d:1">Two-axis magnetic steering of a soft microrobot: a cube magnet spins under a petri dish, and a 3&nbsp;mm silicone strip rolls wherever we point it, tracked by an OpenCV camera.</p>
     <div class="acts rv" style="--d:2">
       <a class="btn" href="#simulator"><span class="ring-ic" aria-hidden="true"></span>Try the simulator</a>
       <a class="btn ghost" href="#recordings">Watch it roll</a>
     </div>
     <p class="who rv" style="--d:3"><b>Team PM³</b> · Owen Bramley, Alex Leon Guerrero, Jake Taylor<br>ME 491, Mechanical Engineering, University of Hawaiʻi · Instructor Prof. Tianlu Wang<span class="mob"><br>Video: live hardware demo <span class="pill">Experiment</span></span></p>
   </div>
-  <div class="stage">
+  <div class="hstage">
     <div class="big-ring" aria-hidden="true"><svg viewBox="-50 -50 100 100"><path d="M24.9 31.3A40 40 0 1 1 24.9 -31.3" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round"/></svg></div>
     <div class="disc" id="hero3d" role="img" aria-label="3D model of our testbed from the CAD: slotted base, gimbal with the magnet cube inside, petri dish on the platform and the camera on its arm. Drag to turn it.">
       <img class="poster" src="site_media/redesign/cad_testbed_iso.webp" alt="" width="1000" height="1000">
@@ -421,7 +423,7 @@ html.js .shut.in > img,html.js .shut.in > video{transform:none}
 <section id="overview" class="chapter">
   <div class="wrap">
     <h2 class="rv" style="margin-bottom:.6em">Overview</h2>
-    <p class="statement rv" style="--d:1">A gimbal <span class="th"><img src="site_media/redesign/fab_gimbal_inside_sq.jpg" alt=""></span> spins a magnet, a curled strip <span class="th cut"><img src="site_media/redesign/strip_closeup.jpg" alt=""></span> rolls, and a camera <span class="th"><img src="site_media/rig_tracker_5dec_poster.jpg" alt=""></span> measures it.</p>
+    <p class="statement rv" style="--d:1">A gimbal <span class="th"><img width="800" height="800" src="site_media/redesign/fab_gimbal_inside_sq.jpg" alt=""></span> spins a magnet, a curled strip <span class="th cut"><img width="800" height="600" src="site_media/redesign/strip_closeup.jpg" alt=""></span> rolls, and a camera <span class="th"><img width="1280" height="720" src="site_media/rig_tracker_5dec_poster.jpg" alt=""></span> measures it.</p>
     <div class="cols l">
       <div>
         <p class="rv" style="font-size:var(--step-lead);line-height:1.45;max-width:40ch">Team PM³ is a group of three mechanical engineering students at the University of Hawaiʻi. We built a two-axis gimbal that controls the pitch and yaw of a magnetic cube aligned at the intersection of both rotational axes.</p>
@@ -435,8 +437,8 @@ html.js .shut.in > img,html.js .shut.in > video{transform:none}
       </div>
     </div>
     <div class="pair">
-      <figure><div class="shut"><img class="cshape" src="site_media/redesign/rig_camera_top_sq.jpg" alt="The complete rig: white 3D-printed housing with the two-servo gimbal and cube magnet under the petri dish, wiring and Arduino inside, and the USB camera on an arm looking down at the dish" loading="lazy"></div><figcaption>The complete rig with the camera mounted top-down: the gimbal and cube magnet sit under the petri dish, with the Arduino and wiring inside the housing. <span class="pill">Experiment</span></figcaption></figure>
-      <figure><div class="shut"><img class="cshape" src="site_media/redesign/rig_camera_side_sq.jpg" alt="The same rig with the USB camera moved to the side of its arm to look across the dish surface" loading="lazy"></div><figcaption>The same rig with the camera on the side of its arm, for the side-view shape measurements. <span class="pill">Experiment</span></figcaption></figure>
+      <figure><div class="shut"><img width="800" height="800" class="cshape" src="site_media/redesign/rig_camera_top_sq.jpg" alt="The complete rig: white 3D-printed housing with the two-servo gimbal and cube magnet under the petri dish, wiring and Arduino inside, and the USB camera on an arm looking down at the dish" loading="lazy"></div><figcaption>The complete rig with the camera mounted top-down: the gimbal and cube magnet sit under the petri dish, with the Arduino and wiring inside the housing. <span class="pill">Experiment</span></figcaption></figure>
+      <figure><div class="shut"><img width="800" height="800" class="cshape" src="site_media/redesign/rig_camera_side_sq.jpg" alt="The same rig with the USB camera moved to the side of its arm to look across the dish surface" loading="lazy"></div><figcaption>The same rig with the camera on the side of its arm, for the side-view shape measurements. <span class="pill">Experiment</span></figcaption></figure>
     </div>
   </div>
 </section>
@@ -533,7 +535,7 @@ html.js .shut.in > img,html.js .shut.in > video{transform:none}
     <div class="sub cols l">
       <div>
         <h3 class="rv">Gimbal mechanism (CAD)</h3>
-        <div class="cadwrap"><img src="site_media/gimbal_cad.png" alt="3D CAD model of the two-axis gimbal">
+        <div class="cadwrap"><img width="887" height="772" src="site_media/gimbal_cad.png" alt="3D CAD model of the two-axis gimbal">
     <svg viewBox="0 0 887 772" aria-hidden="true">
       <line class="cl" x1="215" y1="200" x2="110" y2="60"/><circle cx="215" cy="200" r="6"/><text x="20" y="48">Pitch servo</text>
       <line class="cl" x1="530" y1="300" x2="700" y2="120"/><circle cx="530" cy="300" r="6"/><text x="640" y="108">Magnetic cube</text>
@@ -589,9 +591,9 @@ html.js .shut.in > img,html.js .shut.in > video{transform:none}
         <div class="cols">
           <div>
             <p>The robot is a thin magnetically programmed silicone sheet that curls into a ring about 1.7&nbsp;mm across (sheet thickness about 185&nbsp;µm). We did not make it: the pre-magnetized strip was provided by our instructor. The figure below illustrates how such a strip is made. Particles are aligned while the sheet is wrapped around a rod, so unwrapping it gives a magnetization direction that rotates about 360° along its length.</p>
-            <figure style="margin-top:28px"><div class="shut" style="max-width:340px"><img class="cshape" src="site_media/redesign/strip_closeup.jpg" alt="Close-up from the side camera: the curled strip seen edge-on as a small open ring on the dish, with its reflection below" loading="lazy"></div><figcaption>Our strip, edge-on in the side camera (6 Dec, enlarged): the open ring this page is built around. <span class="pill">Experiment</span></figcaption></figure>
+            <figure style="margin-top:28px"><div class="shut" style="max-width:340px"><img width="800" height="600" class="cshape" src="site_media/redesign/strip_closeup.jpg" alt="Close-up from the side camera: the curled strip seen edge-on as a small open ring on the dish, with its reflection below" loading="lazy"></div><figcaption>Our strip, edge-on in the side camera (6 Dec, enlarged): the open ring this page is built around. <span class="pill">Experiment</span></figcaption></figure>
           </div>
-          <figure><div class="plate"><img src="site_media/fabrication_process_ai_generated.jpg" alt="Four-step fabrication process of a magnetically programmed soft sheet" loading="lazy"></div><figcaption>Fabrication process of the magnetic microrobot (illustration of the method, not photos of our robot). <span class="pill">AI-generated</span></figcaption></figure>
+          <figure><div class="plate"><img width="1518" height="1036" src="site_media/fabrication_process_ai_generated.jpg" alt="Four-step fabrication process of a magnetically programmed soft sheet" loading="lazy"></div><figcaption>Fabrication process of the magnetic microrobot (illustration of the method, not photos of our robot). <span class="pill">AI-generated</span></figcaption></figure>
         </div>
       </article>
       <article class="folder b field">
@@ -601,12 +603,12 @@ html.js .shut.in > img,html.js .shut.in > video{transform:none}
           <li><b>Assembly.</b> Two servos, a servo-horn adapter, the printed yoke and the magnet mount with the cube, fastened with screws (see the CAD above).</li>
           <li><b>Electronics.</b> A microcontroller drives both servos from key commands sent over USB serial at 115200 baud.</li>
           <li><b>Firmware.</b> Version 1 holds the speed fixed. Version 2 adds a run-time pitch-speed command so three pitch speeds can be tested.</li>
-          <li><b>Camera tracker.</b> A top USB camera (1280×720, 0.04736&nbsp;mm per pixel) tracks the robot in millimetres from the magnet axis.</li>
+          <li><b>Camera tracker.</b> A top USB camera (1280×720, 0.04736&nbsp;mm per pixel) and an OpenCV tracker follow the robot in millimetres from the magnet axis.</li>
         </ul>
         <div class="trio">
-          <figure class="photo tall"><div class="shut" style="border-radius:22px"><img src="site_media/fab_printing.jpg" alt="A black testbed part printing on a Prusa MK3.5S 3D printer" loading="lazy"></div><figcaption>Printing a testbed part in black PLA on the Prusa MK3.5S.</figcaption></figure>
-          <figure class="photo tall"><div class="shut" style="border-radius:22px"><img src="site_media/fab_housing_printed.jpg" alt="Black 3D-printed cylindrical housing with slotted sides and a petri dish held on its top plate by three printed clips" loading="lazy"></div><figcaption>A printed housing in black PLA, the same form as the CAD above: slotted cylinder, top plate and three clips that hold the petri dish.</figcaption></figure>
-          <figure class="photo tall"><div class="shut" style="border-radius:22px"><img src="site_media/fab_gimbal_inside.jpg" alt="Looking down into the white rig: the yaw servo, the pitch servo and the magnet mount under the dish, with the camera on its arm" loading="lazy"></div><figcaption>The assembled rig used for the experiments (white PLA): gimbal under the dish platform, top camera on its arm (6 Dec).</figcaption></figure>
+          <figure class="photo tall"><div class="shut" style="border-radius:22px"><img width="900" height="1200" src="site_media/fab_printing.jpg" alt="A black testbed part printing on a Prusa MK3.5S 3D printer" loading="lazy"></div><figcaption>Printing a testbed part in black PLA on the Prusa MK3.5S.</figcaption></figure>
+          <figure class="photo tall"><div class="shut" style="border-radius:22px"><img width="900" height="1200" src="site_media/fab_housing_printed.jpg" alt="Black 3D-printed cylindrical housing with slotted sides and a petri dish held on its top plate by three printed clips" loading="lazy"></div><figcaption>A printed housing in black PLA, the same form as the CAD above: slotted cylinder, top plate and three clips that hold the petri dish.</figcaption></figure>
+          <figure class="photo tall"><div class="shut" style="border-radius:22px"><img width="900" height="1200" src="site_media/fab_gimbal_inside.jpg" alt="Looking down into the white rig: the yaw servo, the pitch servo and the magnet mount under the dish, with the camera on its arm" loading="lazy"></div><figcaption>The assembled rig used for the experiments (white PLA): gimbal under the dish platform, top camera on its arm (6 Dec).</figcaption></figure>
         </div>
       </article>
       <article class="folder c">
@@ -623,7 +625,7 @@ html.js .shut.in > img,html.js .shut.in > video{transform:none}
               <li>Mount the camera arm and the USB camera 50.5&nbsp;mm above the dish floor, then calibrate the tracker (mm per pixel and the magnet axis as origin).</li>
             </ol>
           </div>
-          <figure class="photo"><div class="shut" style="border-radius:22px"><img src="site_media/fab_wiring.jpg" alt="Inside the white rig: Arduino Uno and breadboard wired to the two servos, with the camera moved to the side position" loading="lazy"></div><figcaption>Wiring: the Arduino Uno and breadboard sit inside the housing next to the gimbal and drive both servos; the camera is in its side-view position (6 Dec).</figcaption></figure>
+          <figure class="photo"><div class="shut" style="border-radius:22px"><img width="1200" height="900" src="site_media/fab_wiring.jpg" alt="Inside the white rig: Arduino Uno and breadboard wired to the two servos, with the camera moved to the side position" loading="lazy"></div><figcaption>Wiring: the Arduino Uno and breadboard sit inside the housing next to the gimbal and drive both servos; the camera is in its side-view position (6 Dec).</figcaption></figure>
         </div>
       </article>
       <article class="folder d field">
@@ -665,18 +667,178 @@ html.js .shut.in > img,html.js .shut.in > video{transform:none}
       <h2 class="rv">Modeling &amp; Simulation</h2>
       <p class="lead rv" style="--d:1">A 3D twin of our testbed: the simulated gimbal spins the cube, and a 24-segment sheet rolls on the dish.</p>
     </div>
-    <div class="simsteps" id="simulator">
+    <div class="simsteps">
       <div class="rv"><b>1. Pick a demo</b><p>Start in simple mode: the rig preset, a replay of a closed-loop run, a curve, or a single curled step.</p></div>
       <div class="rv" style="--d:1"><b>2. Drive it yourself</b><p>Use the on-screen pad or the arrow keys, and change speed, magnet depth and strip length with the three sliders.</p></div>
       <div class="rv" style="--d:2"><b>3. Show all variables</b><p>Switch to full mode for every input, the replay of logged rig runs next to the real camera video, and the camera views.</p></div>
     </div>
   </div>
-  <div class="simstage rv">
-    <div class="frame"><iframe src="simulator_web/index.html?embed=1" title="Interactive 3D simulation of the gimbal testbed and rolling microrobot" loading="lazy" allowfullscreen></iframe></div>
+  <div class="simstage" id="simulator">
+    <div id="sim" class="simple">
+      <div class="top"><nav class="views" aria-label="Camera views">
+    <button data-view="testbed">Testbed</button>
+    <button data-view="dish" class="on">Dish</button>
+    <button data-view="follow">Follow robot</button>
+    <button data-view="side">Side (rolling plane)</button>
+    <button data-view="topcam">Top camera</button>
+  </nav></div>
+      <div class="layout">
+  <aside class="panel" aria-label="Controls">
+    <div class="mode" role="group" aria-label="Control panel mode">
+      <button id="modeSimple" class="on" aria-pressed="true">Simple</button>
+      <button id="modeAdv" aria-pressed="false">All variables</button>
+    </div>
+
+    <section data-simple>
+      <h2>Pick a demo</h2>
+      <div class="cards" id="quick">
+        <button data-preset="rig"><b>Our robot on our rig</b><span>Rolls forward 3 s, back 2.4 s, with the real magnet depth and speed.</span></button>
+        <button data-preset="replay_closed_loop"><b>Simulation vs real video</b><span>Logged rig commands drive the sim; the orange path is the real robot.</span></button>
+        <button data-preset="curve"><b>Steer along a curve</b><span>The magnet spins while the yaw servo turns, so the robot curves.</span></button>
+        <button data-preset="step_curled"><b>Roll over a step</b><span>Our curled robot climbs a 0.8&nbsp;mm step (side view).</span></button>
+      </div>
+      <div class="btns">
+        <button id="sPause">Pause</button>
+        <button id="sReset">Restart demo</button>
+      </div>
+    </section>
+
+    <section data-simple>
+      <h2>Drive it yourself</h2>
+      <p class="note">Hold a button (or an arrow key). &uarr;/&darr; spin the magnet so the robot rolls forward or back along the blue arrow;
+        &larr;/&rarr; turn the gimbal to steer. Drag the 3D view to look around, <span class="zoomhint">scroll</span> to zoom.</p>
+      <div class="pad" id="sPad">
+        <button data-hold="up" class="k">&uarr; Roll</button>
+        <button data-hold="left" class="k">&larr; Steer</button>
+        <button data-hold="stop" class="k">Stop</button>
+        <button data-hold="right" class="k">Steer &rarr;</button>
+        <button data-hold="down" class="k">&darr; Back</button>
+      </div>
+    </section>
+
+    <section data-simple>
+      <h2>Try changing</h2>
+      <label class="slide"><span>Magnet spin speed <output id="sSpeedOut"></output></span>
+        <input id="sSpeed" type="range" min="0.1" max="1.5" step="0.01"></label>
+      <label class="slide"><span>Magnet depth below the dish <output id="sDepthOut"></output></span>
+        <input id="sDepth" type="range" min="25" max="60" step="0.5"></label>
+      <label class="slide"><span>Robot length <output id="sLenOut"></output></span>
+        <input id="sLen" type="range" min="2" max="6" step="0.05"></label>
+      <p class="note">Results on the right update within a couple of seconds. Our rig: 0.68&ndash;0.72 rev/s, 38.5&nbsp;mm, 3.31&nbsp;mm.
+        The model was checked against the rig only near those values.</p>
+      <button id="sDefaults">Back to our rig's values</button>
+    </section>
+
+    <section data-adv>
+      <h2>1. Scenario</h2>
+      <label class="row wide"><span>Preset</span>
+        <select id="preset"></select></label>
+      <p id="presetNote" class="note"></p>
+      <label class="row" id="stepRow" hidden><span>Step height h <small>mm</small></span><input id="stepH" type="number" step="0.1" min="0.1" max="5" value="1.9"></label>
+      <div class="btns">
+        <button id="btnPause" title="Space">Pause</button>
+        <button id="btnReset" title="R">Reset</button>
+        <button id="btnClear">Clear trails</button>
+        <button id="btnCsv">Download path CSV</button>
+      </div>
+      <label class="row"><span>Time scale</span>
+        <select id="timeScale"><option value="0.25">0.25x</option><option value="0.5">0.5x</option><option value="1" selected>1x (real time)</option><option value="2">2x</option></select></label>
+    </section>
+
+    <section data-adv>
+      <h2>2. Drive the gimbal</h2>
+      <p class="note">Same inputs as the real rig. <kbd>&uarr;</kbd>/<kbd>&darr;</kbd> spin the magnet (pitch UP/DOWN) while held,
+        <kbd>&larr;</kbd>/<kbd>&rarr;</kbd> turn the yaw servo (45&deg;/s, &plusmn;135&deg;). Driving by hand stops any preset or replay.</p>
+      <div class="pad">
+        <button id="padUp" class="k">&uarr; UP</button>
+        <button id="padLeft" class="k">&larr; yaw</button>
+        <button id="padStop" class="k">stop</button>
+        <button id="padRight" class="k">yaw &rarr;</button>
+        <button id="padDown" class="k">&darr; DOWN</button>
+      </div>
+      <label class="row"><span>Yaw command <small>deg</small></span>
+        <input id="yaw" type="range" min="-135" max="135" step="1" value="0"><output id="yawOut">0</output></label>
+      <label class="row"><span>Pitch speed UP <small>rev/s</small></span><input class="p" id="speed_up" type="number" step="0.01" min="0.05" max="3" value="0.679"></label>
+      <label class="row"><span>Pitch speed DOWN <small>rev/s</small></span><input class="p" id="speed_down" type="number" step="0.01" min="0.05" max="3" value="0.717"></label>
+    </section>
+
+    <section data-adv>
+      <h2>3. Magnet</h2>
+      <label class="row"><span>Depth below dish surface <small>mm</small></span><input class="p" id="depth_mm" type="number" step="0.5" min="15" max="80" value="38.48"></label>
+      <label class="row"><span>Remanence B<sub>r</sub> <small>T</small></span><input class="p" id="Br" type="number" step="0.05" min="0.1" max="1.5" value="1.10"></label>
+      <label class="row"><span>Cube edge <small>mm</small></span><input class="p" id="cube_mm" type="number" step="0.5" min="3" max="40" value="19.05"></label>
+      <label class="row"><span>Magnet angle offset <small>deg</small></span><input class="p" id="magnet_angle_deg" type="number" step="5" value="0"></label>
+    </section>
+
+    <section data-adv>
+      <h2>4. Robot</h2>
+      <p class="note">Changing size, shape or magnetisation restarts the robot at its start point.</p>
+      <label class="row"><span>Length L <small>mm</small></span><input class="p" id="L_mm" type="number" step="0.01" min="1" max="12" value="3.31"></label>
+      <label class="row"><span>Width w <small>mm</small></span><input class="p" id="w_mm" type="number" step="0.05" min="0.3" max="5" value="1.40"></label>
+      <label class="row"><span>Thickness t <small>&micro;m</small></span><input class="p" id="h_um" type="number" step="5" min="50" max="600" value="190"></label>
+      <label class="row"><span>Young's modulus E <small>kPa</small></span><input class="p" id="E_kPa" type="number" step="0.5" min="1" max="500" value="8.45"></label>
+      <label class="row"><span>Magnetisation |M| <small>kA/m</small></span><input class="p" id="M_kA" type="number" step="1" min="1" max="300" value="62"></label>
+      <label class="row"><span>Rest curl (arc) <small>deg</small></span><input class="p" id="arc_deg" type="number" step="1" min="1" max="355" value="257"></label>
+      <label class="row"><span>Magnetisation phase &beta; <small>deg</small></span><input class="p" id="beta_deg" type="number" step="5" value="45"></label>
+      <label class="row"><span>Density &rho; <small>kg/m&sup3;</small></span><input class="p" id="rho" type="number" step="10" min="500" max="5000" value="1830"></label>
+      <label class="row"><span>Friction &mu; <small>&ndash;</small></span><input class="p" id="mu" type="number" step="0.1" min="0" max="2" value="1.0"></label>
+      <label class="row"><span>Dish tilt <small>deg</small></span><input class="p" id="tilt_deg" type="number" step="0.1" min="0" max="20" value="0" title="Measured on the rig: 2.2 deg along the rolling line, 0.9 deg across"></label>
+      <label class="row"><span>Downhill heading <small>deg</small></span><input class="p" id="tilt_dir_deg" type="number" step="5" min="-180" max="180" value="0" title="World heading the dish slopes down toward (x right = 0, y up = 90)"></label>
+      <label class="row"><span>Start x, y <small>mm</small></span><span class="two"><input class="p" id="x0_mm" type="number" step="0.5" value="-3.5"><input class="p" id="y0_mm" type="number" step="0.5" value="3"></span></label>
+    </section>
+
+    <section data-adv>
+      <h2>5. Show</h2>
+      <label class="chk"><input type="checkbox" id="showField" checked> Magnetic field arrows on the dish</label>
+      <label class="chk"><input type="checkbox" id="showM" checked> Magnetisation along the robot (colour)</label>
+      <label class="chk"><input type="checkbox" id="showPlane" checked> Rolling plane</label>
+      <label class="chk"><input type="checkbox" id="showCad" checked> Testbed CAD</label>
+      <label class="chk"><input type="checkbox" id="showInset" checked> Top-camera inset</label>
+    </section>
+  </aside>
+
+  <section class="stage">
+    <div id="view3d" class="view3d" aria-label="3D view: drag to orbit, scroll to zoom, right-drag to pan"></div>
+    <div id="loading" class="loading">Loading testbed CAD&hellip;</div>
+    <div id="hud" class="hud" aria-live="polite"></div>
+    <div id="inset" class="inset">
+      <div class="insetCol">
+        <div class="cap">Virtual top camera <span class="tag sim">SIM</span></div>
+        <canvas id="topcam" width="320" height="320"></canvas>
+      </div>
+      <div class="insetCol" id="realCol" hidden>
+        <div class="cap">Real top camera <span class="tag exp">EXPERIMENT</span></div>
+        <video id="realVideo" width="320" height="320" muted playsinline preload="auto"></video>
+      </div>
+    </div>
+    <div id="replayBar" class="replayBar" hidden>
+      <span id="replayInfo"></span><b id="replayEndMsg"></b>
+      <label class="chk"><input type="checkbox" id="reanchor" checked> Restart the sim from the measured position at each press</label>
+    </div>
+    <div id="err" class="errbox" hidden></div>
+  </section>
+
+  <aside class="panel right" aria-label="Predictions">
+    <section>
+      <h2>Predictions <span class="tag sim">SIM</span></h2>
+      <table class="ro" id="ro"></table>
+    </section>
+    <section id="legendSec">
+      <h2>Legend</h2>
+      <ul class="legend">
+        <li><i class="sw" style="background:#2b7bff"></i> simulated robot path</li>
+        <li><i class="sw" style="background:#ff8a00"></i> measured robot path (replays)</li>
+        <li><i class="sw" style="background:linear-gradient(90deg,#e8454a,#f2c14e,#41b883,#3a86ff,#b45cff,#e8454a)"></i> robot colour = direction of its magnetisation</li> <!-- taste-skill-ignore: legend swatch for the colour wheel of magnetisation direction -->
+        <li><i class="sw" style="background:#d33"></i>/<i class="sw" style="background:#36c"></i> magnet N / S half</li>
+      </ul>
+    </section>
+  </aside>
+</div>
+    </div>
   </div>
   <div class="simbar">
-    <p>Simulator results are model predictions, not measurements. It loads its 3D library from the internet, so it needs a connection. <span class="pill sim">Simulation</span></p>
-    <a class="btn ghost" href="simulator_web/index.html" target="_blank" rel="noopener">Open full screen</a>
+    <p>Simulator results are model predictions, not measurements. It loads its 3D library from the internet, so it needs a connection. Hold Ctrl (⌘ on a Mac) and scroll, or pinch, to zoom the 3D view; the arrow keys drive the gimbal while the pointer is over the simulator. <span class="pill sim">Simulation</span></p>
+    <a class="btn ghost" href="simulator_web/index.html" target="_blank" rel="noopener">Open on its own page</a>
   </div>
   <div class="wrap">
     <div class="sub cols">
@@ -721,12 +883,12 @@ html.js .shut.in > img,html.js .shut.in > video{transform:none}
   <div class="wrap">
     <div class="chap-head">
       <h2 class="rv">Experiments</h2>
-      <p class="lead rv" style="--d:1">A camera above the dish turns every roll into millimetres, and two closed-loop programs act on it.</p>
+      <p class="lead rv" style="--d:1">An OpenCV camera above the dish turns every roll into millimetres, and two closed-loop programs act on it.</p>
     </div>
     <div class="cols r">
       <div>
         <h3 class="rv">Setup</h3>
-        <p class="rv">The petri dish sits above the magnet at the depth given above. A top USB camera tracks the robot and reports its position in millimetres from the magnet axis; a computer-vision tracker overlays position, heading and distance on the video. The Hall sensor on the gimbal arm measures the field and the pitch rate. Two closed-loop programs use the tracker: one rolls the robot to a target distance by learning its speed in each direction, and one maps how rolling heading follows yaw.</p>
+        <p class="rv">The petri dish sits above the magnet at the depth given above. A top USB camera tracks the robot and reports its position in millimetres from the magnet axis; our OpenCV tracker (Python, <code>vision/strip_tracker.py</code>) finds the strip in each frame and overlays position, heading and distance on the video. The Hall sensor on the gimbal arm measures the field and the pitch rate. Two closed-loop programs use the tracker: one rolls the robot to a target distance by learning its speed in each direction, and one maps how rolling heading follows yaw.</p>
         <h3 class="rv" style="margin-top:1.3em">Procedure and conditions</h3>
         <ul class="c">
           <li><b>Distance runs.</b> Roll the robot ±10&nbsp;mm from its start and repeat. The controller learns distance = speed × time + offset for each direction, using camera feedback. Condition: pitch servo at 75&nbsp;%, depth 38.5&nbsp;mm.</li>
@@ -734,7 +896,7 @@ html.js .shut.in > img,html.js .shut.in > video{transform:none}
           <li><b>Field calibration.</b> Spin the magnet and record the Hall sensor to get the pitch rate in each direction.</li>
         </ul>
       </div>
-      <figure class="photo"><div class="shut" style="border-radius:22px"><img src="data/figures/distance_overlay_example.jpg" alt="Top camera frame with tracker overlay showing the robot position and distance to the magnet" loading="lazy"></div><figcaption>Top-camera frame with the tracker overlay: robot position, bearing and distance to the magnet axis. <span class="pill">Experiment</span></figcaption></figure>
+      <figure class="photo"><div class="shut" style="border-radius:22px"><img width="1280" height="720" src="data/figures/distance_overlay_example.jpg" alt="Top camera frame with tracker overlay showing the robot position and distance to the magnet" loading="lazy"></div><figcaption>Top-camera frame with the tracker overlay: robot position, bearing and distance to the magnet axis. <span class="pill">Experiment</span></figcaption></figure>
     </div>
 
     <div class="sub" id="recordings">
@@ -776,7 +938,7 @@ html.js .shut.in > img,html.js .shut.in > video{transform:none}
           <tr><td data-l="Pitch command">35&nbsp;%</td><td data-l="Magnet speed (rev/s)">0.482</td><td data-l="Rolling speed UP / DOWN (mm/s)">2.34 / 2.38</td><td data-l="Distance per turn UP / DOWN (mm)">4.85 / 4.88</td><td data-l="First shot within &plusmn;1 mm">4 of 6 (both fixed by one correction)</td></tr>
           <tr><td data-l="Pitch command">50&nbsp;%</td><td data-l="Magnet speed (rev/s)">0.754</td><td data-l="Rolling speed UP / DOWN (mm/s)">3.40 / 3.64</td><td data-l="Distance per turn UP / DOWN (mm)">4.51 / 4.81</td><td data-l="First shot within &plusmn;1 mm">6 of 6</td></tr></table></div>
         </div>
-        <figure class="rv"><div class="plate"><img src="data/bench_20261206/figures/mm_per_turn_vs_rev_per_s.png" alt="Magnet speed against pitch command, and rolling distance per magnet turn against magnet speed" loading="lazy"></div><figcaption>Left: magnet speed saturates above 50&nbsp;% command. Right: distance per magnet turn is nearly flat with speed and close to the ring circumference (about 4.6&nbsp;mm), so the strip rolls with little slip. The magnet turns at the same speed UP and DOWN (within 2&nbsp;%). <span class="pill">Experiment</span></figcaption></figure>
+        <figure class="rv"><div class="plate"><img width="1500" height="600" src="data/bench_20261206/figures/mm_per_turn_vs_rev_per_s.png" alt="Magnet speed against pitch command, and rolling distance per magnet turn against magnet speed" loading="lazy"></div><figcaption>Left: magnet speed saturates above 50&nbsp;% command. Right: distance per magnet turn is nearly flat with speed and close to the ring circumference (about 4.6&nbsp;mm), so the strip rolls with little slip. The magnet turns at the same speed UP and DOWN (within 2&nbsp;%). <span class="pill">Experiment</span></figcaption></figure>
       </div>
       <div class="cols r sub">
         <div>
@@ -784,12 +946,12 @@ html.js .shut.in > img,html.js .shut.in > video{transform:none}
           <p class="rv">The controller spins the magnet and turns the yaw servo at the same time, so the strip rolls along a curve. Right-hand curves turned the heading by 67&ndash;73&deg; for about 85&deg; of yaw, on a 5.6&nbsp;mm turn radius (circle fit rms 0.09&ndash;0.27&nbsp;mm); left-hand curves were weak (10&ndash;48&deg;). A 5&nbsp;mm waypoint square around the magnet axis reached every corner within 0.19&ndash;0.69&nbsp;mm. Far from the axis, yawing while spinning drags the strip around the magnet axis instead of turning it.</p>
           <p class="note rv">The top-camera video of this run is the last item under <a href="#recordings">Recordings</a>.</p>
         </div>
-        <figure class="rv"><div class="plate"><img src="data/bench_20261206/figures/steered_rolling_paths.png" alt="Tracked paths of two steered rolling runs, with curves and the 5 mm waypoint square around the magnet axis" loading="lazy"></div><figcaption>Tracked paths of the two best steered runs: run 022 at 50&nbsp;% spin and run 025 with adaptive spin and yaw. <span class="pill">Experiment</span></figcaption></figure>
+        <figure class="rv"><div class="plate"><img width="1650" height="750" src="data/bench_20261206/figures/steered_rolling_paths.png" alt="Tracked paths of two steered rolling runs, with curves and the 5 mm waypoint square around the magnet axis" loading="lazy"></div><figcaption>Tracked paths of the two best steered runs: run 022 at 50&nbsp;% spin and run 025 with adaptive spin and yaw. <span class="pill">Experiment</span></figcaption></figure>
       </div>
       <div class="sub">
         <h4 class="rv">Side view of the sheet deforming</h4>
         <p class="rv">The camera was moved beside the dish, level with its surface, looking along the ring's axis. The magnet was stepped by 45&deg; at a time through one turn. The ring stayed curled through 280&ndash;330&deg; with a radius of 0.68&ndash;0.83&nbsp;mm, and its opening turned about 345&deg; over one 360&deg; magnet turn: the body follows the magnet almost one-to-one.</p>
-        <figure class="photo" style="margin-top:20px"><div class="shut" style="border-radius:22px"><img src="data/bench_20261206/side/frame_side2.jpg" alt="Side camera view across the dish showing the curled strip as a small open ring, with a ruler behind" loading="lazy"></div><figcaption>Side-camera frame: the strip seen edge-on as an open ring (0.0508&nbsp;mm per pixel, scaled from the ruler). <span class="pill">Experiment</span></figcaption></figure>
+        <figure class="photo" style="margin-top:20px"><div class="shut" style="border-radius:22px"><img width="1280" height="720" src="data/bench_20261206/side/frame_side2.jpg" alt="Side camera view across the dish showing the curled strip as a small open ring, with a ruler behind" loading="lazy"></div><figcaption>Side-camera frame: the strip seen edge-on as an open ring (0.0508&nbsp;mm per pixel, scaled from the ruler). <span class="pill">Experiment</span></figcaption></figure>
       </div>
       <div class="sub cols">
         <div>
@@ -827,7 +989,7 @@ html.js .shut.in > img,html.js .shut.in > video{transform:none}
         <h3 class="rv">Sim vs experiment at three speeds (6 Dec)</h3>
         <p class="rv">The simulator was run with the calipered strip (L 3.31&nbsp;mm, w 1.40&nbsp;mm, curl 257&deg;), the magnet 38.48&nbsp;mm below, B<sub>r</sub> 1.10&nbsp;T and a level dish, averaged over 6 magnet turns at each measured magnet speed. Nothing was fitted to these distances.</p>
       </div>
-      <figure class="rv"><div class="plate"><img src="data/bench_20261206/figures/sim_vs_measured_mm_per_turn.png" alt="Rolling distance per magnet turn against magnet speed: experiment, simulator with the measured strip, and simulator with the old strip size" loading="lazy"></div><figcaption>Distance per magnet turn at the three conditions. The simulator with the measured strip (blue) is 2&ndash;10&nbsp;% below the rig (black); with the old 4.9&nbsp;mm, 340&deg; strip (red) it was above it. Both rig and simulator are flat with speed. <span class="pill sim">Simulation</span><span class="pill">Experiment</span></figcaption></figure>
+      <figure class="rv"><div class="plate"><img width="1050" height="750" src="data/bench_20261206/figures/sim_vs_measured_mm_per_turn.png" alt="Rolling distance per magnet turn against magnet speed: experiment, simulator with the measured strip, and simulator with the old strip size" loading="lazy"></div><figcaption>Distance per magnet turn at the three conditions. The simulator with the measured strip (blue) is 2&ndash;10&nbsp;% below the rig (black); with the old 4.9&nbsp;mm, 340&deg; strip (red) it was above it. Both rig and simulator are flat with speed. <span class="pill sim">Simulation</span><span class="pill">Experiment</span></figcaption></figure>
     </div>
     <div class="tbl rv"><table><tr><th>Magnet speed</th><th>Rig UP (mm/turn)</th><th>Sim UP</th><th>Error</th><th>Rig DOWN</th><th>Sim DOWN</th><th>Error</th></tr>
         <tr><td data-l="Magnet speed">0.305 rev/s (25&nbsp;%)</td><td data-l="Rig UP (mm/turn)">4.81</td><td data-l="Sim UP">4.38</td><td data-l="Error">&minus;8.9&nbsp;%</td><td data-l="Rig DOWN">4.94</td><td data-l="Sim DOWN">4.44</td><td data-l="Error">&minus;10.2&nbsp;%</td></tr>
@@ -843,8 +1005,8 @@ html.js .shut.in > img,html.js .shut.in > video{transform:none}
         <tr><td data-l="Data set">Closed loop</td><td data-l="Mean distance error">−0.8&nbsp;%</td><td data-l="Mean |error|">8.5&nbsp;%</td><td data-l="Heading rms">3.3°</td><td data-l="End-point error">0.82&nbsp;mm</td></tr></table></div>
       </div>
       <div class="trio" style="grid-template-columns:1fr 1fr;margin-top:0">
-        <figure class="rv"><div class="plate"><img src="data/figures/steering_map.png" alt="Measured rolling heading versus commanded yaw with a linear fit" loading="lazy"></div><figcaption>Rolling heading follows commanded yaw: heading = 86° − 1.05 × yaw, rms 4.4°. <span class="pill">Experiment</span></figcaption></figure>
-        <figure class="rv" style="--d:1"><div class="plate"><img src="data/figures/autoroll_learning_curve.png" alt="Closed-loop rolling error across runs as the controller learns" loading="lazy"></div><figcaption>Closed-loop distance control: first-shot error and final error over 14 runs of ±10&nbsp;mm targets (both sessions; the learner was regularised after run 6). <span class="pill">Experiment</span></figcaption></figure>
+        <figure class="rv"><div class="plate"><img width="900" height="600" src="data/figures/steering_map.png" alt="Measured rolling heading versus commanded yaw with a linear fit" loading="lazy"></div><figcaption>Rolling heading follows commanded yaw: heading = 86° − 1.05 × yaw, rms 4.4°. <span class="pill">Experiment</span></figcaption></figure>
+        <figure class="rv" style="--d:1"><div class="plate"><img width="1200" height="540" src="data/figures/autoroll_learning_curve.png" alt="Closed-loop rolling error across runs as the controller learns" loading="lazy"></div><figcaption>Closed-loop distance control: first-shot error and final error over 14 runs of ±10&nbsp;mm targets (both sessions; the learner was regularised after run 6). <span class="pill">Experiment</span></figcaption></figure>
       </div>
     </div>
 
@@ -859,8 +1021,8 @@ html.js .shut.in > img,html.js .shut.in > video{transform:none}
         </ul>
       </div>
       <div>
-        <figure class="rv"><div class="plate"><img src="data/figures/sim_vs_real_mm_per_turn.png" alt="Bar chart of rolled distance per magnet turn, simulation versus measurement" loading="lazy"></div><figcaption>Distance rolled per magnet turn, simulation against measurement (5 Dec). <span class="pill sim">Simulation</span><span class="pill">Experiment</span></figcaption></figure>
-        <figure class="rv" style="margin-top:28px"><div class="plate"><img src="data/bench_20261206/figures/side_shape_sim_vs_rig.png" alt="Side-view curl, ring radius and body rotation at each magnet step, rig against simulator" loading="lazy"></div><figcaption>Side-view shape at each held magnet step: curl, ring radius and body rotation, rig against simulator. <span class="pill sim">Simulation</span><span class="pill">Experiment</span></figcaption></figure>
+        <figure class="rv"><div class="plate"><img width="1125" height="570" src="data/figures/sim_vs_real_mm_per_turn.png" alt="Bar chart of rolled distance per magnet turn, simulation versus measurement" loading="lazy"></div><figcaption>Distance rolled per magnet turn, simulation against measurement (5 Dec). <span class="pill sim">Simulation</span><span class="pill">Experiment</span></figcaption></figure>
+        <figure class="rv" style="margin-top:28px"><div class="plate"><img width="1950" height="600" src="data/bench_20261206/figures/side_shape_sim_vs_rig.png" alt="Side-view curl, ring radius and body rotation at each magnet step, rig against simulator" loading="lazy"></div><figcaption>Side-view shape at each held magnet step: curl, ring radius and body rotation, rig against simulator. <span class="pill sim">Simulation</span><span class="pill">Experiment</span></figcaption></figure>
       </div>
     </div>
 
@@ -893,8 +1055,8 @@ html.js .shut.in > img,html.js .shut.in > video{transform:none}
       <h2 class="rv">Team &amp; AI</h2>
       <p class="lead rv" style="--d:1">Three students, one rig, and an AI that wrote code we tested on the bench.</p>
     </div>
-    <div class="inset">
-      <figure><div class="shut"><img class="cshape" src="site_media/redesign/fab_gimbal_inside_sq.jpg" alt="Looking down into the white rig the team built: the gimbal under the petri dish" loading="lazy"></div></figure>
+    <div class="teaminset">
+      <figure><div class="shut"><img width="800" height="800" class="cshape" src="site_media/redesign/fab_gimbal_inside_sq.jpg" alt="Looking down into the white rig the team built: the gimbal under the petri dish" loading="lazy"></div></figure>
       <div class="people">
         <div class="rv"><h3>Owen Bramley</h3><p>Built the first working gimbal prototype by himself (original mechanical lead; the lead role shifted during the project). Took the 2D simulation and made it 3D (Python reference and browser). Camera trackers and closed-loop controllers.</p></div>
         <div class="rv" style="--d:1"><h3>Alex Leon Guerrero</h3><p>Simulation lead. Created the initial 2D simulation model, which the team then extended to 3D. Contributed a gimbal concept design, developed through CAD.</p></div>
@@ -946,7 +1108,7 @@ html.js .shut.in > img,html.js .shut.in > video{transform:none}
 
   // current section in the nav
   const links = new Map($$('.nav li a').map(a => [a.getAttribute('href').slice(1), a]));
-  const so = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { links.forEach(a => a.classList.remove('cur')); const a = links.get(e.target.id); if (a) { a.classList.add('cur'); a.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } } }), { rootMargin: '-45% 0px -50% 0px' });
+  const so = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { links.forEach(a => a.classList.remove('cur')); const a = links.get(e.target.id); if (a) { a.classList.add('cur'); const ul = a.closest('ul'); if (ul.scrollWidth > ul.clientWidth) ul.scrollTo({ left: a.offsetLeft - ul.clientWidth / 2 + a.offsetWidth / 2, behavior: 'smooth' }); } } }), { rootMargin: '-45% 0px -50% 0px' });
   links.forEach((a, id) => { const s = document.getElementById(id); if (s) so.observe(s); });
 
   // accordion
@@ -970,6 +1132,11 @@ html.js .shut.in > img,html.js .shut.in > video{transform:none}
     gBtns.forEach(x => x.setAttribute('aria-pressed', x === b));
     gFigs.forEach((f, j) => { f.classList.toggle('on', i === j); const v = $('video', f); if (v && i !== j) v.pause(); });
   }));
+
+  // simulator readout column: pinned while it fits on screen, otherwise it pins at its bottom edge so every row can be read
+  const rp = $('#sim .panel.right');
+  if (rp) { const pin = () => { const nav = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav')) || 68; rp.style.top = Math.min(nav + 12, innerHeight - rp.offsetHeight - 12) + 'px'; };
+    new ResizeObserver(pin).observe(rp); addEventListener('resize', pin); pin(); }
 
   // live thing: spin the magnet, roll the strip (measured 6 Dec rates)
   const live = $('#live'); if (!live) return;
@@ -1015,7 +1182,6 @@ html.js .shut.in > img,html.js .shut.in > video{transform:none}
   draw();
 })();
 </script>
-<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 // Hero: the testbed CAD (same model as the CAD viewer), turning slowly; drag to turn it.
 import * as THREE from 'three';
@@ -1072,4 +1238,5 @@ if (box && window.WebGLRenderingContext) {
   }
 }
 </script>
+<script type="module" src="simulator_web/app.js"></script>
 </body></html>

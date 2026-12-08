@@ -11,6 +11,12 @@ import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { GIMBAL, planeFromYaw } from './sim_engine.js';
 
+// The simulator runs on its own page (index.html) or directly inside the project website (a <div id="sim">).
+const SITE = document.getElementById('sim');
+const MODE_EL = SITE || document.body;
+const EMBED = !!SITE || document.documentElement.classList.contains('embed');
+const asset = (p) => new URL(p, import.meta.url).href;   // data and CAD paths work from either page
+
 THREE.Object3D.DEFAULT_UP.set(0, 0, 1);
 const D2R = Math.PI / 180;
 const CAD_MAGNET_Z = 26.775;          // magnet cube centre above the CAD origin [mm]
@@ -77,7 +83,7 @@ renderer.setPixelRatio(Math.min(2, devicePixelRatio));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 host.append(renderer.domElement);
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(document.documentElement.classList.contains('embed') ? 0x24101c : 0x0b0e12);
+scene.background = new THREE.Color(EMBED ? 0x24101c : 0x0b0e12);
 scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x30302a, 1.6));
 const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(120, -160, 300); scene.add(sun);
 const fill = new THREE.DirectionalLight(0xffffff, 0.5); fill.position.set(-200, 100, -50); scene.add(fill);
@@ -86,6 +92,12 @@ const camera = new THREE.PerspectiveCamera(40, 1, 0.05, 5000);
 camera.position.set(35, -45, 35);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.set(0, 0, 0); controls.enableDamping = true; controls.update();
+// Embedded in the website: a plain wheel scrolls the page; Ctrl/Cmd + wheel (or a trackpad pinch) zooms the 3D view.
+if (EMBED) {
+  addEventListener('wheel', e => { controls.enableZoom = e.ctrlKey || e.metaKey; }, { capture: true, passive: true });
+  const hint = document.querySelector('#view3d');
+  if (hint) hint.setAttribute('aria-label', '3D view: drag to orbit, Ctrl or Cmd + scroll (or pinch) to zoom, right-drag to pan');
+}
 
 // virtual top camera at the real camera's pose, image axes aligned with the tracker frame
 const topCam = new THREE.PerspectiveCamera(2 * Math.atan(CAM_HALF / CAM_HEIGHT) / D2R, 1, 1, 200);
@@ -121,7 +133,7 @@ cad.root.rotation.z = GIMBAL.YAW_OFFSET * D2R;
 cad.root.position.z = -(CAD_MAGNET_Z + CAD_DEPTH);
 scene.add(cad.root);
 const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
-loader.load('cad/testbed.gltf.json', (g) => {
+loader.load(asset('cad/testbed.gltf.json'), (g) => {
   const s = g.scene; s.scale.setScalar(1000);
   s.traverse((o) => {
     if (o.name === 'Yaw') cad.yaw = o;
@@ -306,7 +318,7 @@ if (location.protocol === 'file:') showErr('Open this page through a web server 
 let last = null, cur = null, paused = false, replayData = null, view = 'dish', realK = -1, replayEnded = false;
 const replays = {};
 async function getReplay(id) {
-  if (!replays[id]) replays[id] = await (await fetch(`data/replay_${id}.json`)).json();
+  if (!replays[id]) replays[id] = await (await fetch(asset(`data/replay_${id}.json`))).json();
   return replays[id];
 }
 function formParams() {
@@ -329,7 +341,7 @@ async function loadPreset(id) {
   if (cur.replay) {
     replayData = await getReplay(cur.replay);
     $('realCol').hidden = false; $('replayBar').hidden = false;
-    video.src = `data/${replayData.video}`; video.currentTime = replayData.rows[0][0];
+    video.src = asset(`data/${replayData.video}`); video.currentTime = replayData.rows[0][0];
     send({ cmd: 'replay', params: formParams(), rows: replayData.rows, reanchor: $('reanchor').checked, yaw_offset: replayData.yaw_offset_deg });
   } else {
     replayData = null; $('realCol').hidden = true; $('replayBar').hidden = true; video.removeAttribute('src');
@@ -383,7 +395,7 @@ $('padStop').onclick = () => { pitch(0); yawHold(0); };
 
 // ------------------------------------------------------------------ simple mode (demo cards, pad, three sliders)
 function setMode(simple) {
-  document.body.classList.toggle('simple', simple);
+  MODE_EL.classList.toggle('simple', simple);
   $('modeSimple').classList.toggle('on', simple); $('modeAdv').classList.toggle('on', !simple);
   $('modeSimple').setAttribute('aria-pressed', simple); $('modeAdv').setAttribute('aria-pressed', !simple);
   try { localStorage.setItem('simMode', simple ? 'simple' : 'adv'); } catch (e) { /* storage blocked */ }
@@ -426,8 +438,10 @@ $('yaw').oninput = () => { $('yawOut').value = $('yaw').value; manual(); send({ 
 const keyMap = { ArrowUp: ['p', 1], ArrowDown: ['p', -1], ArrowLeft: ['y', -1], ArrowRight: ['y', 1] };
 const held = new Set();
 const typing = (el) => el.matches('select, textarea, input:not([type=range]):not([type=checkbox])');
+// On the website the arrow keys scroll the page, so they drive the gimbal only while the pointer or focus is on the simulator.
+const keysOn = () => !SITE || SITE.matches(':hover') || SITE.contains(document.activeElement);
 addEventListener('keydown', (e) => {
-  if (typing(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (!keysOn() || typing(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
   if (keyMap[e.key]) { e.preventDefault(); if (held.has(e.key)) return; held.add(e.key); const [k, s] = keyMap[e.key]; k === 'p' ? pitch(s) : yawHold(s); }
   else if (e.key === ' ') { if (e.target.matches('button')) return; e.preventDefault(); if (!e.repeat) $('btnPause').click(); }
   else if ((e.key === 'r' || e.key === 'R') && !e.repeat) loadPreset(cur.id);
@@ -500,7 +514,7 @@ function readouts(f) {
     ['Time step', `${fmt(f.dt * 1e6, 1)} µs`, 'a'],
     ['Speed vs real time', `${fmt(f.rtf, 2)}×`, 'a'],
   ];
-  const simple = document.body.classList.contains('simple');
+  const simple = MODE_EL.classList.contains('simple');
   $('ro').innerHTML = rows.filter(r => !(simple && r[2] === 'a'))
     .map(r => r[0] === 'h' ? `<tr class="h"><td colspan="2">${r[1]}</td></tr>` : `<tr${r[2] === 'b' ? ' class="big"' : ''}><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
   if (document.activeElement !== $('yaw')) { $('yaw').value = Math.round(f.yaw); $('yawOut').value = Math.round(f.yaw); }
@@ -518,7 +532,7 @@ function resize() {
   renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
   for (const m of lineMats) m.resolution.set(w, h);
 }
-addEventListener('resize', resize); resize();
+addEventListener('resize', resize); new ResizeObserver(resize).observe(host); resize();
 let tRead = 0;
 function animate(now) {
   requestAnimationFrame(animate);
@@ -569,7 +583,8 @@ requestAnimationFrame(animate);
 // ------------------------------------------------------------------ validation table
 (async () => {
   try {
-    const v = await (await fetch('data/replay_validation.json')).json();
+    if (!$('valTable')) return;
+    const v = await (await fetch(asset('data/replay_validation.json'))).json();
     const name = { steering_map: 'Steering map, 7 yaw angles from -90 to +90\u00b0 (UP and DOWN)', closed_loop: 'Closed-loop rolling, yaw 0 (UP and DOWN)', steered_20261206: '6 Dec (taped dish): closed-loop curves with spin + yaw together, 5 mm square' };
     const all = v.runs.flatMap(r => r.moves.filter(m => m.real_len > 1));
     const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
@@ -586,7 +601,7 @@ requestAnimationFrame(animate);
     html += `<p class="note">Error = simulated minus measured. Moves shorter than 1 mm (a final correction) are left out.
       5 Dec runs: bare dish, each move at its press yaw and the Hall-calibrated speeds. 6 Dec run: replayed row by row (yaw and adaptive spin speed change during a press) with that day's steering offset (133&deg;) and the video-measured magnet speeds. Our Python simulator and this browser engine agree to 0.1% (measured strip: 4.407 vs 4.407 and 4.366 vs 4.366 mm per magnet turn).</p>`;
     $('valTable').innerHTML = html;
-  } catch (e) { $('valTable').textContent = 'Validation data not found (data/replay_validation.json).'; }
+  } catch (e) { if ($('valTable')) $('valTable').textContent = 'Validation data not found (data/replay_validation.json).'; }
 })();
 
 loadPreset('rig');
