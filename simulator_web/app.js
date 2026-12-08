@@ -77,7 +77,7 @@ renderer.setPixelRatio(Math.min(2, devicePixelRatio));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 host.append(renderer.domElement);
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x0b0e12);
+scene.background = new THREE.Color(document.documentElement.classList.contains('embed') ? 0x24101c : 0x0b0e12);
 scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x30302a, 1.6));
 const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(120, -160, 300); scene.add(sun);
 const fill = new THREE.DirectionalLight(0xffffff, 0.5); fill.position.set(-200, 100, -50); scene.add(fill);

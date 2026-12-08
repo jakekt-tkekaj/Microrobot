@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Simulator Study Guide</title>
+<meta name="claude:search" content="A study guide to a magnetic soft-robot simulator: a three-minute talk track of its key assumptions, how the physics model works, where every input number was measured, and how predictions were checked against a camera-tracked rig. Reads like a journal article with a pipeline diagram, tables and a question-and-answer section for presentation prep.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Spectral:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a study document, read before presenting
+   IDEA journal article: one reading column, the pipeline figure breaking wide
+   PICTURE pipeline from rig to measurements to simulator to comparison, with the numbers on each station
+   COLOUR white, ink #14110f, ultramarine #1d2bd8, cool grey; night #0d0e18
+   TYPE Spectral 500 headings + Inter text
+   LAYOUT title and the 3-minute talk track first, figure full width, then sections in one column; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e8e8ef);--mute:light-dark(#5d5f6b,#a3a6b8);--acc:light-dark(#1d2bd8,#8f99ff);--line:light-dark(#dfe0e6,#2a2d42);--tint:light-dark(#f2f3fb,#151834);--warn:light-dark(#9a3b00,#ffb37a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.col{max-width:860px;margin:0 auto}
+.wide{max-width:1180px;margin:0 auto}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:500;letter-spacing:-.01em;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,50px);margin:0 0 14px}
+h2{font-size:clamp(26px,3.4vw,34px);margin:44px 0 12px}
+h3{font-size:21px;margin:28px 0 8px}
+p{margin:0 0 14px}
+.lede{font-size:18.5px;max-width:70ch}
+nav{position:sticky;top:0;z-index:3;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:22px;padding:12px max(5vw,16px);white-space:nowrap}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;font-weight:600}
+nav a:hover{color:var(--acc)}
+a{color:var(--acc)}
+.talk{border-top:4px solid var(--acc);background:var(--tint);padding:20px clamp(16px,3vw,28px) 10px;margin-top:22px}
+.talk h2{margin-top:0}
+.talk ol{list-style:none;padding:0;margin:0}
+.talk li{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.talk li:first-child{border-top:0}
+.sec{font:700 15px/1 Inter,sans-serif;color:var(--acc);white-space:nowrap;padding-top:4px}
+.talk b{display:block;font-size:17px;margin-bottom:2px}
+.say{margin:0}
+.why{margin:4px 0 0;color:var(--mute);font-size:15px}
+.total{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:2px solid var(--ink);padding:10px 0;font-weight:700}
+.fig{position:relative;min-height:330px;margin-top:8px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font-family:Inter,sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.cap{color:var(--mute);font-size:14px;margin-top:8px}
+.eq{font-family:Spectral,Georgia,serif;font-size:20px;background:var(--tint);padding:10px 16px;margin:10px 0 16px;overflow-x:auto;white-space:nowrap}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0 18px}
+th{text-align:left;font-weight:700;border-bottom:2px solid var(--ink);padding:8px 10px 6px 0;vertical-align:bottom}
+td{border-bottom:1px solid var(--line);padding:8px 10px 8px 0;vertical-align:top}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+code{font-size:.9em;background:var(--tint);padding:1px 4px;overflow-wrap:anywhere}
+ul,ol.plain{padding-left:20px}
+li{margin:5px 0}
+.qa details{border-top:1px solid var(--line);padding:10px 0}
+.qa summary{cursor:pointer;font-weight:700;list-style-position:outside}
+.qa details p{margin:8px 0 0}
+.flag{color:var(--warn);font-weight:700}
+footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-weight:600}.stack td:empty{display:none}.talk li{grid-template-columns:3.4em minmax(0,1fr)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<nav><div class="scroll"><a href="#talk">3-minute talk</a><a href="#pipeline">Pipeline</a><a href="#model">The model</a><a href="#data">Where the numbers came from</a><a href="#checks">How it was checked</a><a href="#results">Results</a><a href="#qa">Likely questions</a><a href="#files">Files</a></div></nav>
+
+<header class="band"><div class="col">
+<h1>How our simulator works, and where its numbers came from</h1>
+<p class="lede">The simulator predicts how far our curled magnetic strip rolls for each turn of the magnet. It is a physics model, not a fit: every input was measured on our rig or taken from Hu et al. 2018, and it lands 2&ndash;10&nbsp;% below the rig at three magnet speeds. DOWN rolling is consistently under-predicted, which we trace to the strip itself.</p>
+
+<section class="talk" id="talk">
+<h2>Key assumptions in three minutes</h2>
+<ol>
+<li><span class="sec">0:00</span><div><b>What it is</b><p class="say">&ldquo;The strip is modelled as 24 short segments joined by springs, each carrying a small magnet. The rotating cube's field twists and pulls on every segment, and the strip rolls because of that, with friction against the dish. Nothing about the motion is prescribed.&rdquo;</p></div></li>
+<li><span class="sec">0:25</span><div><b>The magnet</b><p class="say">&ldquo;The 19&nbsp;mm N52 cube is 8 point dipoles. We use a remanence of 1.10&nbsp;T, not the catalogue 1.45, because our Hall sensor read the field 25&nbsp;% low. At our 38.5&nbsp;mm depth, distance per turn barely depends on this.&rdquo;</p><p class="why">Why it is safe: the strip's rotation is locked to the field, so field strength changes force more than travel.</p></div></li>
+<li><span class="sec">0:50</span><div><b>Measured geometry, borrowed material</b><p class="say">&ldquo;Length 3.31, width 1.40, thickness 0.19&nbsp;mm are calipered; the 257&deg; curl comes from the length and the ring diameter in side view. Stiffness, magnetisation strength and its profile along the strip are from Hu et al., not measured.&rdquo;</p><p class="why">This is our biggest open source of error.</p></div></li>
+<li><span class="sec">1:20</span><div><b>Friction &mu; = 1.0</b><p class="say">&ldquo;Not measured. It matters only near the stall limit: at 40&nbsp;mm the strip stalls below &mu; &asymp; 0.6&ndash;0.7. Lower friction makes it spin in place, never travel farther.&rdquo;</p></div></li>
+<li><span class="sec">1:40</span><div><b>Two-and-a-half dimensions</b><p class="say">&ldquo;The strip bends and rolls in the vertical plane the magnet spins in; the yaw servo turns that plane, which is how it steers. No twisting across the width; sideways motion is a rigid slide resisted by friction.&rdquo;</p><p class="why">Supported by the rig: heading follows yaw with slope 1.05, rms 4&deg;.</p></div></li>
+<li><span class="sec">2:05</span><div><b>Rigid, level dish</b><p class="say">&ldquo;The dish is rigid and level by default. We measured a 2.2&deg; tilt; putting it in changes travel by about 0.1&nbsp;%.&rdquo;</p></div></li>
+<li><span class="sec">2:20</span><div><b>Range of validity</b><p class="say">&ldquo;Checked against the rig only at 38.5&nbsp;mm depth and 0.3&ndash;0.76&nbsp;rev/s. Everything outside that is a prediction we have not tested. Obstacle runs are simulation only.&rdquo;</p></div></li>
+<li><span class="sec">2:35</span><div><b>How well it does</b><p class="say">&ldquo;With nothing fitted, it is 2&ndash;10&nbsp;% short at three speeds, heading within 4&deg; on straight moves. DOWN is short on both days and both surfaces; the magnet spins at the same speed both ways, so we think the strip's real magnetisation is asymmetric.&rdquo;</p></div></li>
+</ol>
+<div class="total"><span>Spoken at a normal pace</span><span>about 3:00</span></div>
+</section>
+</div></header>
+
+<section class="band" id="pipeline" style="padding-top:0"><div class="wide">
+<h2>From rig to prediction</h2>
+<div class="fig"><svg id="pipe" role="img" aria-label="Pipeline: the rig is measured, measurements set the simulator's inputs, simulator predictions are compared with camera-tracked rig runs"></svg></div>
+<p class="cap">Measurements go into the simulator as inputs. The camera-tracked runs are kept apart and used only to check the predictions.</p>
+</div></section>
+
+<main class="band" style="padding-top:0"><div class="col">
+
+<h2 id="model">The model, step by step</h2>
+<h3>1. The field of the cube</h3>
+<p>The cube (edge a = 19.05&nbsp;mm) is split into 2&times;2&times;2 = 8 point dipoles that share its moment m = B<sub>r</sub>a&sup3;/&mu;<sub>0</sub>. Each gives the dipole field</p>
+<div class="eq">B(r) = (&mu;<sub>0</sub>/4&pi;) [ 3(m&middot;r&#770;)r&#770; &minus; m ] / r&sup3;</div>
+<p>Eight dipoles reproduce the exact finite-cube field to about 0.15&nbsp;% (one dipole is 6.6&nbsp;% off). The gradient of B is computed analytically, not by finite differences. The magnet's angle advances at the measured spin speed, &alpha;(t) = 2&pi;&omega;t.</p>
+
+<h3>2. The strip</h3>
+<p>The strip is 24 segments (25 joints). Mass and magnetic volume sit at the joints. Axial springs keep segment length (k<sub>s</sub> = Ewt/&Delta;s); bending springs pull each joint back toward the rest curl of 257&deg; spread evenly (k<sub>b</sub> = EI/&Delta;s, I = wt&sup3;/12). Kelvin&ndash;Voigt damping (0.1&nbsp;ms) and air drag are included; results do not depend on them.</p>
+<p>Each joint carries a dipole whose direction is fixed in the material and rotates along the strip:</p>
+<div class="eq">&psi;(s) = &beta; &minus; (arc / L)&middot;s,&nbsp;&nbsp; &beta; = 45&deg;, |M| = 62 kA/m</div>
+<p>This is Hu et al.'s programmed profile, wound to match the curl, so in the rest ring all the dipoles line up and a uniform field holds the ring rather than bending it.</p>
+
+<h3>3. Magnetic loads</h3>
+<div class="eq">&tau; = m &times; B&nbsp;&nbsp;&nbsp;&nbsp;f = &nabla;(m&middot;B)</div>
+<p>The torque on each joint is applied as force couples on its two neighbouring segments, so it reaches the dish only through the structure. There is no &ldquo;drive&rdquo; force anywhere: rolling emerges from torque plus friction.</p>
+
+<h3>4. Contact and friction</h3>
+<p>The dish is rigid. Each step, any joint about to sink below the surface gets an upward impulse that stops it exactly at the surface (it can lift off freely). Coulomb friction acts on the same impulse: the contact sticks if the sideways impulse needed is under &mu; times the normal impulse, otherwise it slides at &mu;&times;normal. The strip also cannot pass through itself.</p>
+
+<h3>5. Time stepping</h3>
+<p>Semi-implicit Euler at 6&nbsp;&micro;s, capped at 0.35&times; the stability limit. Halving to 3&nbsp;&micro;s changes the answer by 0.01&nbsp;%, so the step is converged. The browser version runs about real time in a Web Worker.</p>
+
+<h3>6. The 3D extension (2.5-D)</h3>
+<p>All of the above happens in one vertical plane: the plane the cube spins in. The yaw servo turns that plane about the magnet's axis, at heading <b>86&deg; &minus; yaw</b> (5 Dec calibration; 133&deg; on 6 Dec after the camera moved). The strip keeps its position when the plane turns. It also has one sideways degree of freedom: the field's sideways gradient pulls it toward the magnet axis, and friction resists that pull. That is why the strip gets dragged onto the magnet within about 4&nbsp;mm.</p>
+
+<h3>7. What comes out</h3>
+<ul>
+<li><b>Distance per magnet turn</b> (mm/turn): straight-line displacement divided by magnet turns. The headline number we compare.</li>
+<li><b>Speed</b> (mm/s), <b>slip</b> (sliding distance at contact over distance travelled, under 1&nbsp;% on our rig), <b>body revolutions</b>, position and heading.</li>
+</ul>
+
+<h2 id="data">Where every number came from</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Input</th><th>Value</th><th>How we got it</th><th>When</th></tr></thead>
+<tbody>
+<tr><td>Magnet depth (centre to dish floor)</td><td class="n">38.48 mm</td><td>Measured on the rig; CAD gives 38.5 mm</td><td class="n">5 Dec</td></tr>
+<tr><td>Remanence B<sub>r</sub></td><td class="n">1.10 T</td><td>Hall sensor (TLE493D) on the gimbal arm, 23.21 mm from the magnet. Peaks 88 mT radial / 45 mT tangential vs 117 / 59 mT from the 1.45 T model: about 25 % low, so B<sub>r</sub> scaled down</td><td class="n">5 Dec</td></tr>
+<tr><td>Spin speed, 5 Dec</td><td class="n">UP 0.679, DOWN 0.717 rev/s</td><td>Hall signal: turns counted while a key was held, divided by hold time</td><td class="n">5 Dec</td></tr>
+<tr><td>Spin speed, 6 Dec</td><td class="n">0.305 / 0.482 / 0.754 rev/s</td><td>Phone video of the cube with tape on one face, at 25 / 35 / 50 % command; tape angle tracked frame by frame. DOWN filmed separately, same within 2 %. Above 50 % the servo saturates</td><td class="n">6 Dec</td></tr>
+<tr><td>Strip length, width, thickness</td><td class="n">3.31 / 1.40 / 0.18&ndash;0.20 mm</td><td>Calipers</td><td class="n">6 Dec</td></tr>
+<tr><td>Rest curl</td><td class="n">257&deg;</td><td>Derived: length &divide; (&pi; &times; 1.47 mm ring diameter from the side camera)</td><td class="n">6 Dec</td></tr>
+<tr><td>Dish tilt</td><td class="n">2.2&deg; / 0.9&deg;</td><td>Measured along / across the rolling line. Default in the simulator is level</td><td class="n">6 Dec</td></tr>
+<tr><td>Stiffness E, magnetisation |M|, profile &beta;, density</td><td class="n">8.45 kPa, 62 kA/m, 45&deg;, 1830 kg/m&sup3;</td><td>Hu et al., Nature 2018 (not measured)</td><td class="n">&ndash;</td></tr>
+<tr><td>Friction &mu;</td><td class="n">1.0</td><td>Assumed (silicone on smooth plastic is typically about 1)</td><td class="n">&ndash;</td></tr>
+<tr><td>Steering offset</td><td class="n">86&deg; &minus; 1.05&times;yaw</td><td>Steering map: rolled UP at 7 yaw angles, heading measured by the camera, line fit (rms 4&deg;). 6 Dec: 133&deg; &minus; 0.96&times;yaw</td><td class="n">5 &amp; 6 Dec</td></tr>
+</tbody></table></div>
+
+<h3>The camera tracker (how the rig data was measured)</h3>
+<p>A USB camera 50.5&nbsp;mm above the dish films at 1280&times;720, about 15&nbsp;fps. The OpenCV tracker divides each frame by a blurred copy of itself so lighting doesn't matter, then takes the darkest elongated blob as the strip. Scale: <b>0.04736&nbsp;mm per pixel</b>, set by clicking two points 10&nbsp;mm apart on a ruler lying on the dish. Origin: the magnet axis, clicked once. Every frame is logged with the gimbal's command (UP, DOWN, yaw), all stamped with the same computer clock.</p>
+<p>The closed-loop programs used this feedback. <code>auto_roll.py</code> rolled the strip to &plusmn;10&nbsp;mm targets and learned distance = speed &times; time + offset per direction. <code>auto_curve.py</code> ran the steering map, curves and the waypoint square. Each logged run is a CSV in <code>data/</code>.</p>
+<p class="flag">Know this distinction: speed and depth measurements go <i>into</i> the simulator; the tracked distances are used only to <i>check</i> it.</p>
+
+<h2 id="checks">How it was checked</h2>
+<h3>Internal checks (does the code do what the equations say?)</h3>
+<ul>
+<li><b>Python reference:</b> 39 automated checks pass, including forces equal to minus the gradient of the energy (to 1e-9), time-step convergence and contact behaviour.</li>
+<li><b>Browser version:</b> a port of the Python model; 14 regression checks pass, and both give the same distance per turn (4.407 vs 4.407&nbsp;mm UP).</li>
+</ul>
+<h3>Against the rig (does it predict reality?)</h3>
+<ul>
+<li><b>Straight rolling at three speeds (6 Dec):</b> simulator run at each measured magnet speed, averaged over 6 turns, compared with the closed-loop rolls.</li>
+<li><b>Replays:</b> every logged UP/DOWN press re-run in the simulator from the strip's measured position, with the logged yaw and duration. 24 moves on 5 Dec, 18 on 6 Dec. No parameter tuned to these distances.</li>
+<li><b>Side-view shape (6 Dec):</b> the same 8 magnet steps run on both, measured with the same ring-fitting code.</li>
+</ul>
+
+<h2 id="results">Results to quote</h2>
+<div class="scroll"><table>
+<thead><tr><th>Magnet speed</th><th>Rig UP</th><th>Sim UP</th><th>Rig DOWN</th><th>Sim DOWN</th></tr></thead>
+<tbody>
+<tr><td class="n">0.305 rev/s</td><td class="n">4.81</td><td class="n">4.38 (&minus;8.9 %)</td><td class="n">4.94</td><td class="n">4.44 (&minus;10.2 %)</td></tr>
+<tr><td class="n">0.482 rev/s</td><td class="n">4.85</td><td class="n">4.51 (&minus;7.0 %)</td><td class="n">4.88</td><td class="n">4.43 (&minus;9.1 %)</td></tr>
+<tr><td class="n">0.754 rev/s</td><td class="n">4.51</td><td class="n">4.41 (&minus;2.3 %)</td><td class="n">4.81</td><td class="n">4.37 (&minus;9.2 %)</td></tr>
+</tbody></table></div>
+<p class="cap" style="margin-top:-10px">Millimetres per magnet turn, taped dish, 6 Dec. Distance per turn is flat with speed in both, close to the ring circumference (about 4.6 mm): it rolls with little slip.</p>
+<ul>
+<li><b>Heading:</b> within 3.3&ndash;3.9&deg; rms on 5 Dec straight moves; 13.8&deg; on the 6 Dec curves (they turn while rolling, near the axis).</li>
+<li><b>Side view:</b> ring radius rig 0.68&ndash;0.83 mm, sim 0.70&ndash;0.78 mm (rms 6&nbsp;%).</li>
+<li><b>Open issue:</b> DOWN is short by about 9&ndash;17&nbsp;% on 6 Dec and more on the bare 5 Dec dish (up to 5.9 mm/turn, more than one circumference, so it was sliding). Not spin speed, not tilt, not friction in the model. Most likely the strip's unmeasured magnetisation profile.</li>
+</ul>
+
+<h2 id="qa">Questions you may get</h2>
+<div class="qa">
+<details><summary>Did you fit the simulator to your data?</summary><p>No. Inputs are measured or from Hu et al. Two inputs were calibrated on the rig (spin speeds and the steering offset), so the heading comparison is partly in-sample; the rolling distances are not.</p></details>
+<details><summary>Why 1.10 T and not 1.45 T?</summary><p>The Hall sensor read the field 25 % below the 1.45 T model. Either the magnet is weaker or the sensor is about 2.5 mm farther than the CAD says; scaling B<sub>r</sub> covers both. At 38 mm it changes distance per turn very little.</p></details>
+<details><summary>Why does the strip roll farther DOWN than UP?</summary><p>We don't know for sure. We ruled out spin speed (filmed: same within 2 %), dish tilt (0.1 % effect) and friction (lower friction gives less travel). The remaining suspect is the strip itself: its magnetisation profile is assumed symmetric, from the paper.</p></details>
+<details><summary>Why 2.5-D instead of full 3D?</summary><p>The field that drives rolling lies in the magnet's spin plane, and the rig confirmed heading follows yaw almost exactly. A full shell model would add twisting we can't measure, at far higher cost, without changing the rolling prediction.</p></details>
+<details><summary>How do you know the numerics are right?</summary><p>Energy-consistency check to 1e-9, halving the time step changes results by 0.01 %, results independent of damping and contact stiffness, and two independent implementations (Python and JavaScript) agree to 0.1 %.</p></details>
+<details><summary>Why did the 5 Dec comparison look better (about 4 % low)?</summary><p>It used an inferred strip length of 4.9 mm, which happened to absorb the sliding. With the calipered 3.31 mm the honest error is larger, and that is the number we stand by.</p></details>
+<details><summary>What would you measure next?</summary><p>The strip's magnetisation profile and friction coefficient, and a comparison at a second magnet depth.</p></details>
+</div>
+
+<h2 id="files">Where things live in the repo</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>What</th><th>File</th></tr></thead>
+<tbody>
+<tr><td>Reference physics (Python) and its 39 checks</td><td><code>simulator_python/magnetic_soft_robot_sim.py</code></td></tr>
+<tr><td>Browser physics, same model plus 2.5-D</td><td><code>simulator_web/sim_engine.js</code></td></tr>
+<tr><td>Replay validation</td><td><code>simulator_web/tools/replay_validate.mjs</code></td></tr>
+<tr><td>6 Dec predictions at three speeds</td><td><code>simulator_python/predict_bench_20261206.py</code></td></tr>
+<tr><td>Camera tracker and closed-loop programs</td><td><code>vision/strip_tracker.py</code>, <code>auto_roll.py</code>, <code>auto_curve.py</code></td></tr>
+<tr><td>Hall calibration</td><td><code>vision/hall_calibration.py</code></td></tr>
+<tr><td>6 Dec measurements and notes</td><td><code>data/bench_20261206/README.md</code></td></tr>
+</tbody></table></div>
+</div></main>
+
+<footer class="band"><div class="col">Built from the project repository: simulator source, READMEs and the 5 and 6 Dec 2026 bench data.</div></footer>
+
+<script>
+{
+const s=document.getElementById('pipe');
+const st=[
+ {t:'The rig',l:['N52 cube, 2 servos','dish 38.48 mm above','top camera']},
+ {t:'Measured',l:['Hall: field, 5 Dec speed','video: 6 Dec speed','calipers: strip size']},
+ {t:'Simulator',l:['8-dipole field','24-segment strip','contact + friction']},
+ {t:'Compared',l:['mm per magnet turn','replayed moves','side-view shape']}
+];
+const draw=()=>{
+ const W=s.clientWidth,H=s.clientHeight,v=W<620;
+ const n=st.length,g=v?14:26;
+ const bw=v?Math.min(W-40,340):(W-g*(n-1))/n, bh=v?(H-g*(n-1)-8)/n:Math.min(200,H-90);
+ let out='<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--acc)"/></marker></defs>';
+ st.forEach((d,i)=>{
+  const x=v?(W-bw)/2:i*(bw+g), y=v?i*(bh+g):24;
+  const sim=i===2;
+  out+=`<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="6" fill="${sim?'#1d2bd8':'var(--tint)'}" stroke="var(--acc)" stroke-width="1.5"/>`;
+  out+=`<text x="${x+16}" y="${y+(v?28:36)}" font-size="${v?17:20}" font-weight="700" fill="${sim?'#fff':'var(--ink)'}" style="${sim?'stroke:#1d2bd8':''}">${d.t}</text>`;
+  d.l.forEach((t,k)=>{out+=`<text x="${x+16}" y="${y+(v?50:70)+k*(v?17:26)}" font-size="${v?13:15}" fill="${sim?'#fff':'var(--mute)'}" style="${sim?'stroke:#1d2bd8':''}">${t}</text>`});
+  if(i<n-1){
+   if(v)out+=`<line x1="${W/2}" y1="${y+bh+1}" x2="${W/2}" y2="${y+bh+g-2}" stroke="var(--acc)" stroke-width="2" marker-end="url(#ah)"/>`;
+   else out+=`<line x1="${x+bw+2}" y1="${y+bh/2}" x2="${x+bw+g-3}" y2="${y+bh/2}" stroke="var(--acc)" stroke-width="2" marker-end="url(#ah)"/>`;
+  }
+ });
+ if(!v){
+  const x0=(bw+g)*0+bw/2, x3=3*(bw+g)+bw/2, yb=24+bh+22;
+  out+=`<path d="M${x0},${24+bh} V${yb} H${x3} V${24+bh+4}" fill="none" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ah)"/>`;
+  out+=`<text x="${(x0+x3)/2}" y="${yb+20}" font-size="14" text-anchor="middle" fill="var(--mute)">camera-tracked rig runs, used only to check</text>`;
+ }
+ s.innerHTML=out;
+};
+const ro=new ResizeObserver(draw);ro.observe(s);
+const fig=s.parentElement;const fit=()=>{fig.style.minHeight=(fig.clientWidth<620?560:320)+'px'};const ro2=new ResizeObserver(fit);ro2.observe(fig);
+}
+</script>
+</body>
+</html>

@@ -96,3 +96,13 @@ body.simple [data-adv], body:not(.simple) [data-simple] { display: none !importa
 #sPad [data-hold=right] { grid-area: right; } #sPad [data-hold=stop] { grid-area: stop; }
 table.ro tr.big td { font-size: 15px; font-weight: 600; padding: 4px 0; }
 table.ro tr.big td:last-child { color: #8fb8ff; }
+
+/* embedded in the project website (?embed=1): no page title or cards, the site's aubergine and blush */
+html.embed { --bg: #2a1422; --panel: #351a2b; --line: #5a3448; --text: #f6e3da; --muted: #d4aea8; --accent: #edccbe; }
+html.embed body { font-family: "Roundo", system-ui, sans-serif; }
+html.embed .top > div, html.embed .below { display: none !important; }
+html.embed .top { justify-content: flex-start; padding: 8px 12px; }
+html.embed .layout { height: calc(100vh - 46px); }
+html.embed button { background: #43233a; border-radius: 999px; padding: 5px 12px; }
+html.embed button.on, html.embed .k.active { background: var(--accent); color: #351a2b; border-color: var(--accent); }
+html.embed select, html.embed input { background: #43233a; }
