@@ -263,10 +263,10 @@ h2::after{width:140px}
   </ul>
   <div class="tbox"><b>To be added</b><br>Photos of the printed parts, the assembled gimbal and the wiring, and an assembly sequence.</div>
   <h3>Design history</h3>
-  <p>Owen and Jake developed gimbal concepts in parallel, and Owen reached a first functional prototype first, so the team continued with his design. Once all the wiring was connected, the wires rubbed against the frame, interfered with the rotation of both servos and tangled. Jake kept Owen's gimbal and redesigned the frame, including the interface between the frame and the servos. The new interface keeps the cube aligned with the yaw servo axis and keeps the wires from rubbing on the frame.</p>
+  <p>The team developed gimbal concepts in parallel (Alex’s concept did not progress past CAD), and Owen reached a first functional prototype first, so the team continued with his design. Once all the wiring was connected, the wires inside the container rubbed against its inner diameter, interfered with the rotation of both servos and tangled. Jake took Owen's gimbal and redesigned the frame, including the interface between the frame and the servos. The new interface keeps the cube aligned with the yaw servo axis and keeps the wires from rubbing on the container.</p>
   <h3>Difficulties and revisions</h3>
   <ul class="tight">
-    <li><b>Wire rubbing and tangling.</b> In the first prototype the wires dragged on the frame and limited both servos; the frame and its interfaces were redesigned (see above).</li>
+    <li><b>Wire rubbing and tangling.</b> In the first prototype the wires dragged against the inside of the container and limited both servos; the frame and its interfaces were redesigned (see above).</li>
     <li><b>Hall sensor saturated.</b> At 17.59 mm from the magnet it clipped its ±160 mT range; moving it to 23.21 mm fixed this.</li>
     <li><b>Fixed pitch speed.</b> Firmware v1 could not change speed in operation, which led to v2.</li>
     <li><b>Yaw re-centres.</b> The microcontroller resets whenever the serial port opens, so yaw returns to centre at each program start. We treat yaw 0 as that centre.</li>
@@ -356,9 +356,9 @@ h2::after{width:140px}
   <h2>Team &amp; AI</h2>
   <h3>Contributions</h3>
   <table><tr><th>Member</th><th>Contributions</th></tr>
-  <tr><td>Owen Bramley</td><td>3D simulators, camera trackers, and closed-loop controllers; gimbal design</td></tr>
-  <tr><td>Alex Leon Guerrero</td><td>3D simulators (Python reference and browser)</td></tr>
-  <tr><td>Jake Taylor</td><td>Project website; mechanical design (frame and interfaces)</td></tr></table>
+  <tr><td>Owen Bramley</td><td>Built the first working gimbal prototype by himself (original mechanical lead; the lead role shifted during the project). Took the 2D simulation and made it 3D (Python reference and browser). Camera trackers and closed-loop controllers.</td></tr>
+  <tr><td>Alex Leon Guerrero</td><td>Simulation lead. Created the initial 2D simulation model, which the team then extended to 3D. Contributed a gimbal concept design, developed through CAD.</td></tr>
+  <tr><td>Jake Taylor</td><td>Created the project website and its structure. Redesigned the first rig (frame and interfaces) so the wires inside the container no longer rub its inner diameter. Completed the bench-session simulation work (tasks C4 to D7): side-view recording, strip measurements and photos, then updating the simulators with the measured data (speed comparison, measured strip geometry, side-view comparison, replay validation, dish tilt, and a check of the live simulator page).</td></tr></table>
   <h3>Use of AI</h3>
   <p>The team used AI to support website development and to generate code. The team established the website’s format, style and design, and Claude (Anthropic) generated the website code from our requirements and design objectives. Claude also wrote the Arduino firmware, the simulators and the camera tracker. In addition, Claude ran the adaptive closed-loop control: using logged camera data on how the robot rolled in each direction, it fitted a simple speed model and then drove the gimbal on its own to roll the robot to target distances. Claude also generated the side-view and coordinate-system schematics in Design and the fabrication illustration in Fabrication. The team ran all hardware experiments, and the measurements on this site come from our rig.</p>
   <h3>Source code and files</h3>
