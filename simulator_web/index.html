@@ -32,7 +32,52 @@
 
 <main class="layout">
   <aside class="panel" aria-label="Controls">
-    <section>
+    <div class="mode" role="group" aria-label="Control panel mode">
+      <button id="modeSimple" class="on" aria-pressed="true">Simple</button>
+      <button id="modeAdv" aria-pressed="false">All variables</button>
+    </div>
+
+    <section data-simple>
+      <h2>Pick a demo</h2>
+      <div class="cards" id="quick">
+        <button data-preset="rig"><b>Our robot on our rig</b><span>Rolls forward 3 s, back 2.4 s, with the real magnet depth and speed.</span></button>
+        <button data-preset="replay_closed_loop"><b>Simulation vs real video</b><span>Logged rig commands drive the sim; the orange path is the real robot.</span></button>
+        <button data-preset="curve"><b>Steer along a curve</b><span>The magnet spins while the yaw servo turns, so the robot curves.</span></button>
+        <button data-preset="step_curled"><b>Roll over a step</b><span>Our curled robot climbs a 0.8&nbsp;mm step (side view).</span></button>
+      </div>
+      <div class="btns">
+        <button id="sPause">Pause</button>
+        <button id="sReset">Restart demo</button>
+      </div>
+    </section>
+
+    <section data-simple>
+      <h2>Drive it yourself</h2>
+      <p class="note">Hold a button (or an arrow key). &uarr;/&darr; spin the magnet so the robot rolls forward or back along the blue arrow;
+        &larr;/&rarr; turn the gimbal to steer. Drag the 3D view to look around, scroll to zoom.</p>
+      <div class="pad" id="sPad">
+        <button data-hold="up" class="k">&uarr; Roll</button>
+        <button data-hold="left" class="k">&larr; Steer</button>
+        <button data-hold="stop" class="k">Stop</button>
+        <button data-hold="right" class="k">Steer &rarr;</button>
+        <button data-hold="down" class="k">&darr; Back</button>
+      </div>
+    </section>
+
+    <section data-simple>
+      <h2>Try changing</h2>
+      <label class="slide"><span>Magnet spin speed <output id="sSpeedOut"></output></span>
+        <input id="sSpeed" type="range" min="0.1" max="1.5" step="0.01"></label>
+      <label class="slide"><span>Magnet depth below the dish <output id="sDepthOut"></output></span>
+        <input id="sDepth" type="range" min="25" max="60" step="0.5"></label>
+      <label class="slide"><span>Robot length <output id="sLenOut"></output></span>
+        <input id="sLen" type="range" min="2" max="6" step="0.05"></label>
+      <p class="note">Results on the right update within a couple of seconds. Our rig: 0.68&ndash;0.72 rev/s, 38.5&nbsp;mm, 3.31&nbsp;mm.
+        The model was checked against the rig only near those values.</p>
+      <button id="sDefaults">Back to our rig's values</button>
+    </section>
+
+    <section data-adv>
       <h2>1. Scenario</h2>
       <label class="row wide"><span>Preset</span>
         <select id="preset"></select></label>
@@ -48,7 +93,7 @@
         <select id="timeScale"><option value="0.25">0.25x</option><option value="0.5">0.5x</option><option value="1" selected>1x (real time)</option><option value="2">2x</option></select></label>
     </section>
 
-    <section>
+    <section data-adv>
       <h2>2. Drive the gimbal</h2>
       <p class="note">Same inputs as the real rig. <kbd>&uarr;</kbd>/<kbd>&darr;</kbd> spin the magnet (pitch UP/DOWN) while held,
         <kbd>&larr;</kbd>/<kbd>&rarr;</kbd> turn the yaw servo (45&deg;/s, &plusmn;135&deg;). Driving by hand stops any preset or replay.</p>
@@ -65,7 +110,7 @@
       <label class="row"><span>Pitch speed DOWN <small>rev/s</small></span><input class="p" id="speed_down" type="number" step="0.01" min="0.05" max="3" value="0.717"></label>
     </section>
 
-    <section>
+    <section data-adv>
       <h2>3. Magnet</h2>
       <label class="row"><span>Depth below dish surface <small>mm</small></span><input class="p" id="depth_mm" type="number" step="0.5" min="15" max="80" value="38.48"></label>
       <label class="row"><span>Remanence B<sub>r</sub> <small>T</small></span><input class="p" id="Br" type="number" step="0.05" min="0.1" max="1.5" value="1.10"></label>
@@ -73,7 +118,7 @@
       <label class="row"><span>Magnet angle offset <small>deg</small></span><input class="p" id="magnet_angle_deg" type="number" step="5" value="0"></label>
     </section>
 
-    <section>
+    <section data-adv>
       <h2>4. Robot</h2>
       <p class="note">Changing size, shape or magnetisation restarts the robot at its start point.</p>
       <label class="row"><span>Length L <small>mm</small></span><input class="p" id="L_mm" type="number" step="0.01" min="1" max="12" value="3.31"></label>
@@ -90,7 +135,7 @@
       <label class="row"><span>Start x, y <small>mm</small></span><span class="two"><input class="p" id="x0_mm" type="number" step="0.5" value="-3.5"><input class="p" id="y0_mm" type="number" step="0.5" value="3"></span></label>
     </section>
 
-    <section>
+    <section data-adv>
       <h2>5. Show</h2>
       <label class="chk"><input type="checkbox" id="showField" checked> Magnetic field arrows on the dish</label>
       <label class="chk"><input type="checkbox" id="showM" checked> Magnetisation along the robot (colour)</label>
@@ -171,9 +216,10 @@
   <div class="card">
     <h2>How to use it</h2>
     <ol>
+      <li>The panel opens in <b>Simple</b> mode: four demos, a drive pad and three sliders (magnet speed, magnet depth, robot length). Switch to <b>All variables</b> at the top of the panel for every input, every preset and the full list of predictions.</li>
       <li>Pick a <b>preset</b>. The first one is our rig as it is; the two <b>Replay</b> presets drive the simulator with commands logged on the rig and play the real camera video next to the simulated top camera.</li>
       <li>Drive it yourself with the arrow keys or the pad: &uarr;/&darr; spin the magnet, &larr;/&rarr; turn the yaw servo. The robot rolls along the blue arrow.</li>
-      <li>Change any input in sections 3 and 4; the predictions on the right update within a couple of seconds. <b>Reset</b> (or R) restarts the preset, Space pauses.</li>
+      <li>In All variables, change any input in sections 3 and 4; the predictions on the right update within a couple of seconds. <b>Reset</b> (or R) restarts the preset, Space pauses.</li>
       <li>Drag to orbit, scroll to zoom, right-drag to pan. The view buttons above the scene jump to the whole testbed, the dish, the robot, the side of the rolling plane, or the rig's top camera.</li>
     </ol>
   </div>

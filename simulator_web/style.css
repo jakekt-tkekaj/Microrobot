@@ -76,3 +76,23 @@ code { background: #222a35; padding: 0 4px; border-radius: 3px; }
   .insetCol canvas, .insetCol video { width: 150px; height: 150px; }
   .top { flex-direction: column; align-items: flex-start; }
 }
+
+/* Simple / All-variables modes */
+[hidden] { display: none !important; }
+body.simple [data-adv], body:not(.simple) [data-simple] { display: none !important; }
+.mode { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin: 2px 0 6px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.mode button { border: 0; border-radius: 0; padding: 7px 0; background: #1a2029; }
+.mode button.on { background: var(--accent); color: #fff; }
+.cards { display: grid; gap: 6px; margin-bottom: 8px; }
+.cards button { text-align: left; padding: 8px 10px; display: grid; gap: 2px; }
+.cards button span { color: var(--muted); font-size: 12px; }
+.cards button.on { background: rgba(78,161,255,.16); color: var(--text); border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+.slide { display: grid; gap: 2px; margin: 8px 0; }
+.slide > span { display: flex; justify-content: space-between; gap: 8px; }
+.slide output { color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.slide input { width: 100%; accent-color: var(--accent); }
+#sPad .k { padding: 9px 4px; }
+#sPad [data-hold=up] { grid-area: up; } #sPad [data-hold=down] { grid-area: down; } #sPad [data-hold=left] { grid-area: left; }
+#sPad [data-hold=right] { grid-area: right; } #sPad [data-hold=stop] { grid-area: stop; }
+table.ro tr.big td { font-size: 15px; font-weight: 600; padding: 4px 0; }
+table.ro tr.big td:last-child { color: #8fb8ff; }

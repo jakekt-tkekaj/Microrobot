@@ -54,6 +54,14 @@ section.wide{max-width:1400px}
 .simframe{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#0d1117}
 .simframe iframe{display:block;width:100%;height:880px;border:0}
 @media(max-width:1100px){.simframe iframe{height:1500px}}
+h4{font-size:1.1rem;margin:22px 0 6px;color:var(--accent)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:720px){.grid3{grid-template-columns:1fr}}
+.grid3 figure,.grid2 figure{margin:12px 0}
+.grid3 figure img{aspect-ratio:3/4;object-fit:cover}
+.cadframe{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#14111b;margin:12px 0 0}
+.cadframe iframe{display:block;width:100%;height:540px;border:0}
+@media(max-width:720px){.cadframe iframe{height:420px}}
 .note{font-size:14px;color:var(--mute);margin-top:12px}
 .note a{color:var(--accent)}
 footer{text-align:center;color:var(--mute);font-size:14px;padding:40px 24px}
@@ -241,11 +249,24 @@ h2::after{width:140px}
   <h3>Component List</h3>
   <table><tr><th>Item</th><th>Source</th></tr>
   <tr><td>Magnetic soft robot (pre-programmed magnetized strip)</td><td>Provided by the instructor</td></tr>
-  <tr><td>Gimbal structure: base, servo mounts, magnet mount</td><td>Designed in CAD and 3D printed by the team (Bambu Lab X1 Carbon, Bambu PLA Basic)</td></tr>
+  <tr><td>Gimbal structure: base, servo mounts, magnet mount</td><td>Designed in CAD and 3D printed by the team (Bambu Lab X1 Carbon and Prusa MK3.5S, PLA)</td></tr>
   <tr><td>Gimbal electronics and firmware (v1, v2)</td><td>Assembled and programmed by the team</td></tr>
   <tr><td>Camera tracker, closed-loop controllers, simulators, this website</td><td>Written by the team, with AI assistance (see Team &amp; AI)</td></tr>
   <tr><td>Servos, N52 cube, Hall sensor, camera, microcontroller</td><td>Provided by the instructor</td></tr></table>
-  <div class="tbox"><b>To be added</b><br>Overall gimbal dimensions (from the CAD).</div>
+  <h3>Interactive CAD and dimensions</h3>
+  <p>The full testbed assembly from Onshape: base, platform, petri dish, two-servo gimbal with the magnet cube, the top camera on its mast, and the two Hall sensor boards. Drag to rotate it; the base and platform are shown see-through so the gimbal inside is visible. Teal lines are overall sizes; yellow lines are the dimensions that set the magnetic actuation.</p>
+  <div class="cadframe"><iframe src="site_media/cad/viewer.html" title="Interactive 3D CAD of the testbed with dimensions" loading="lazy"></iframe></div>
+  <p class="note">All values in mm, measured from the CAD geometry. <a href="site_media/cad/viewer.html" target="_blank" rel="noopener">Open the CAD viewer in its own tab</a>. Source files: <code>simulator_web/cad/testbed.step</code> (STEP) and <code>site_media/cad/testbed_assembly.glb</code> (web model).</p>
+  <table><tr><th>Dimension</th><th>Value (mm)</th></tr>
+  <tr><td>Base (cylinder): diameter &times; height</td><td>196 &times; 110</td></tr>
+  <tr><td>Whole testbed, floor to top of camera</td><td>207</td></tr>
+  <tr><td>Platform that holds the dish</td><td>154 &times; 176 &times; 25 thick</td></tr>
+  <tr><td>Petri dish: outer diameter &times; height</td><td>59.5 &times; 15.2</td></tr>
+  <tr><td>Magnet cube (N52) edge</td><td>19.05</td></tr>
+  <tr><td>Magnet centre to dish floor (magnet depth)</td><td>38.5 (measured on the rig: 38.48)</td></tr>
+  <tr><td>Dish floor to top-camera lens</td><td>50.5</td></tr>
+  <tr><td>Gimbal envelope (servo mount, two servos, magnet mount)</td><td>36 &times; 80 &times; 90</td></tr>
+  <tr><td>Magnet mount: outer size</td><td>30 &times; 27 &times; 30</td></tr></table>
 </section>
 
 <section id="fabrication">
@@ -255,13 +276,29 @@ h2::after{width:140px}
   <figure><img src="site_media/fabrication_process_ai_generated.jpg" alt="Four-step fabrication process of a magnetically programmed soft sheet" loading="lazy"><figcaption>Fabrication process of the magnetic microrobot (illustration of the method, not photos of our robot). </figcaption></figure>
   <h3>The gimbal</h3>
   <ul class="tight">
-    <li><b>3D printing.</b> All printed parts were made on a Bambu Lab X1 Carbon in Bambu PLA Basic.</li>
+    <li><b>3D printing.</b> The printed parts were made in PLA on two printers, a Bambu Lab X1 Carbon and a Prusa MK3.5S.</li>
     <li><b>Assembly.</b> Two servos, a servo-horn adapter, the printed yoke and the magnet mount with the cube, fastened with screws (see the CAD above).</li>
     <li><b>Electronics.</b> A microcontroller drives both servos from key commands sent over USB serial at 115200 baud.</li>
     <li><b>Firmware.</b> Version 1 holds the speed fixed. Version 2 adds a run-time pitch-speed command so three pitch speeds can be tested.</li>
     <li><b>Camera tracker.</b> A top USB camera (1280×720, 0.04736 mm per pixel) tracks the robot in millimetres from the magnet axis.</li>
   </ul>
-  <div class="tbox"><b>To be added</b><br>Photos of the printed parts, the assembled gimbal and the wiring, and an assembly sequence.</div>
+  <h3>Build photos</h3>
+  <div class="grid3">
+  <figure><img src="site_media/fab_printing.jpg" alt="A black testbed part printing on a Prusa MK3.5S 3D printer" loading="lazy"><figcaption>Printing a testbed part in black PLA on the Prusa MK3.5S.</figcaption></figure>
+  <figure><img src="site_media/fab_housing_printed.jpg" alt="Black 3D-printed cylindrical housing with slotted sides and a petri dish held on its top plate by three printed clips" loading="lazy"><figcaption>A printed housing in black PLA, the same form as the CAD above: slotted cylinder, top plate and three clips that hold the petri dish.</figcaption></figure>
+  <figure><img src="site_media/fab_gimbal_inside.jpg" alt="Looking down into the white rig: the yaw servo, the pitch servo and the magnet mount under the dish, with the camera on its arm" loading="lazy"><figcaption>The assembled rig used for the experiments (white PLA): gimbal under the dish platform, top camera on its arm (6 Dec).</figcaption></figure>
+  </div>
+  <figure class="fig-wide"><img src="site_media/fab_wiring.jpg" alt="Inside the white rig: Arduino Uno and breadboard wired to the two servos, with the camera moved to the side position" loading="lazy"><figcaption>Wiring: the Arduino Uno and breadboard sit inside the housing next to the gimbal and drive both servos; the camera is in its side-view position (6 Dec).</figcaption></figure>
+  <h3>Assembly sequence</h3>
+  <ol class="tight">
+    <li>Print the base, platform, servo mount, magnet mount and camera arm (PLA).</li>
+    <li>Fix the yaw servo upright in the centre of the base and fit the circular servo horn on its shaft.</li>
+    <li>Screw the Z,Y servo mount onto the yaw horn and fit the pitch servo in it, shaft horizontal.</li>
+    <li>Press the N52 cube into the magnet mount and screw the mount onto the pitch servo horn, so the cube centre sits on both servo axes.</li>
+    <li>Wire both servos to the Arduino Uno through the breadboard, route the wires so they clear the housing wall when the gimbal yaws, and flash the firmware.</li>
+    <li>Fit the platform on the base and clip the petri dish over the magnet axis (magnet centre 38.5 mm below the dish floor).</li>
+    <li>Mount the camera arm and the USB camera 50.5 mm above the dish floor, then calibrate the tracker (mm per pixel and the magnet axis as origin).</li>
+  </ol>
   <h3>Design history</h3>
   <p>The team developed gimbal concepts in parallel (Alex’s concept did not progress past CAD), and Owen reached a first functional prototype first, so the team continued with his design. Once all the wiring was connected, the wires inside the container rubbed against its inner diameter, interfered with the rotation of both servos and tangled. Jake took Owen's gimbal and redesigned the frame, including the interface between the frame and the servos. The new interface keeps the cube aligned with the yaw servo axis and keeps the wires from rubbing on the container.</p>
   <h3>Difficulties and revisions</h3>
@@ -288,8 +325,8 @@ h2::after{width:140px}
   <tr><td>Magnet</td><td>19.05 mm N52 cube</td><td>Datasheet / measured size</td></tr>
   <tr><td>Magnet depth below dish surface</td><td>38.48 mm</td><td>Measured</td></tr>
   <tr><td>Remanence Br used</td><td>1.10 T</td><td>Calibrated to Hall sensor (ideal N52 is 1.45 T; measured peaks are about 25 % lower)</td></tr>
-  <tr><td>Sheet length L / width w / thickness h</td><td>4.9 mm / 1.7 mm / 185 µm</td><td>Literature and rig photos; L is being re-measured</td></tr>
-  <tr><td>Curl arc, magnetization angle β</td><td>340°, 45°</td><td>Literature / model default</td></tr>
+  <tr><td>Sheet length L / width w / thickness h</td><td>3.31 mm / 1.40 mm / 190 µm</td><td>Measured with calipers (6 Dec)</td></tr>
+  <tr><td>Curl arc, magnetization angle β</td><td>257°, 45°</td><td>Curl from L and the side-view ring diameter; β from Hu et al.</td></tr>
   <tr><td>Pitch rate</td><td>0.679 rev/s (UP), 0.717 rev/s (DOWN)</td><td>Measured with the Hall sensor</td></tr>
   <tr><td>Heading vs yaw</td><td>86° − 1.05 × yaw</td><td>Measured (rms 4°)</td></tr></table>
   <h3>Numerical checks and limits</h3>
@@ -324,8 +361,35 @@ h2::after{width:140px}
   <figure><video class="vid" controls muted loop playsinline preload="none" poster="site_media/autoroll_session2_poster.jpg" aria-label="Closed-loop rolling session 2"><source src="site_media/autoroll_session2.mp4" type="video/mp4"></video><figcaption>Closed-loop rolling, session 2. Eight of eight runs finished within ±1 mm of the target. <span class="pill exp">Experimentation</span></figcaption></figure>
   </div>
   <figure><video class="vid" controls muted loop playsinline preload="none" poster="site_media/steering_map_run_poster.jpg" aria-label="Steering map run"><source src="site_media/steering_map_run.mp4" type="video/mp4"></video><figcaption>Steering-map run (about 6 min) used to measure rolling heading against yaw. <span class="pill exp">Experimentation</span></figcaption></figure>
+  <div class="grid2">
+  <figure><video class="vid" controls muted loop playsinline preload="none" poster="site_media/rig_tracker_5dec_poster.jpg" aria-label="The rig running with the live tracker on the laptop"><source src="site_media/rig_tracker_5dec.mp4" type="video/mp4"></video><figcaption>The rig at work (5 Dec, phone video): the gimbal under the dish and the live top-camera tracker on the laptop, here running the heading map. <span class="pill exp">Experimentation</span></figcaption></figure>
+  <figure><video class="vid" controls muted loop playsinline preload="none" poster="site_media/autoroll_screen_5dec_poster.jpg" aria-label="Tracker screen during closed-loop rolling runs"><source src="site_media/autoroll_screen_5dec.mp4" type="video/mp4"></video><figcaption>Tracker screen during closed-loop rolls to &plusmn;10 mm (5 Dec, phone video of the laptop). Each run reports target, rolled distance and error. <span class="pill exp">Experimentation</span></figcaption></figure>
+  </div>
   <p class="note">Our controller tests against a synthetic strip are not experiments and are left out of this page; they are in <code>data/videos/synthetic_tests/</code> in the repo.</p>
-  <div class="tbox"><b>To be added <span class="pill todo">bench session 12/6</span></b><ul class="tight"><li>Side-view video of the sheet deforming as the field rotates</li><li>Steered rolling along curves (the 5 Dec attempt was lost when the strip was pulled onto the magnet)</li><li>Rolling at three pitch speeds (50 %, 75 %, 100 %) and the measured speed at each</li><li>Caliper measurements of the robot (curl diameter, width, unrolled length)</li></ul></div>
+  <h3>Bench session, 6 Dec</h3>
+  <p>The second session changed the surface: the dish floor was taped for grip and a paper sheet covered the black magnet disc so the strip stayed visible over the axis. Rolling distances are therefore not directly comparable with the 5 Dec bare-dish runs. There was no Hall sensor on this day; the magnet speed was measured from phone video of the cube with a strip of tape on one face. Data: <code>data/bench_20261206/</code>.</p>
+  <h4>Three actuation conditions</h4>
+  <p>Closed-loop rolls to &plusmn;10 mm, 6 runs per pitch command. The pitch servo saturates above 50 % (75 % and 100 % give the same magnet speed as 50 %), so 25, 35 and 50 % are the three distinct conditions.</p>
+  <table><tr><th>Pitch command</th><th>Magnet speed (rev/s)</th><th>Rolling speed UP / DOWN (mm/s)</th><th>Distance per turn UP / DOWN (mm)</th><th>First shot within &plusmn;1 mm</th></tr>
+  <tr><td>25 %</td><td>0.305</td><td>1.47 / 1.48</td><td>4.81 / 4.94</td><td>6 of 6</td></tr>
+  <tr><td>35 %</td><td>0.482</td><td>2.34 / 2.38</td><td>4.85 / 4.88</td><td>4 of 6 (both fixed by one correction)</td></tr>
+  <tr><td>50 %</td><td>0.754</td><td>3.40 / 3.64</td><td>4.51 / 4.81</td><td>6 of 6</td></tr></table>
+  <figure><img src="data/bench_20261206/figures/mm_per_turn_vs_rev_per_s.png" alt="Magnet speed against pitch command, and rolling distance per magnet turn against magnet speed" loading="lazy"><figcaption>Left: magnet speed saturates above 50 % command. Right: distance per magnet turn is nearly flat with speed and close to the ring circumference (about 4.6 mm), so the strip rolls with little slip. The magnet turns at the same speed UP and DOWN (within 2 %). <span class="pill exp">Experimentation</span></figcaption></figure>
+  <h4>Steered rolling along curves</h4>
+  <p>The controller spins the magnet and turns the yaw servo at the same time, so the strip rolls along a curve. Right-hand curves turned the heading by 67&ndash;73&deg; for about 85&deg; of yaw, on a 5.6 mm turn radius (circle fit rms 0.09&ndash;0.27 mm); left-hand curves were weak (10&ndash;48&deg;). A 5 mm waypoint square around the magnet axis reached every corner within 0.19&ndash;0.69 mm. Far from the axis, yawing while spinning drags the strip around the magnet axis instead of turning it.</p>
+  <figure><video class="vid" controls muted loop playsinline preload="none" poster="site_media/steered_20261206_poster.jpg" aria-label="Top camera video of the steered rolling run on 6 Dec"><source src="simulator_web/data/replay_steered_20261206.mp4" type="video/mp4"></video><figcaption>Top camera, 6 Dec: two closed-loop curves, each undone by reversing the spin, then the 5 mm waypoint square (firmware v3). The simulator replays this same run next to the video. <span class="pill exp">Experimentation</span></figcaption></figure>
+  <figure><img src="data/bench_20261206/figures/steered_rolling_paths.png" alt="Tracked paths of two steered rolling runs, with curves and the 5 mm waypoint square around the magnet axis" loading="lazy"><figcaption>Tracked paths of the two best steered runs: run 022 at 50 % spin and run 025 with adaptive spin and yaw. <span class="pill exp">Experimentation</span></figcaption></figure>
+  <h4>Side view of the sheet deforming</h4>
+  <p>The camera was moved beside the dish, level with its surface, looking along the ring's axis. The magnet was stepped by 45&deg; at a time through one turn. The ring stayed curled through 280&ndash;330&deg; with a radius of 0.68&ndash;0.83 mm, and its opening turned about 345&deg; over one 360&deg; magnet turn: the body follows the magnet almost one-to-one.</p>
+  <figure class="fig-wide"><img src="data/bench_20261206/side/frame_side2.jpg" alt="Side camera view across the dish showing the curled strip as a small open ring, with a ruler behind" loading="lazy"><figcaption>Side-camera frame: the strip seen edge-on as an open ring (0.0508 mm per pixel, scaled from the ruler). <span class="pill exp">Experimentation</span></figcaption></figure>
+  <h4>Measurements of the robot (calipers)</h4>
+  <table><tr><th>Quantity</th><th>Measured</th><th>Earlier estimate</th></tr>
+  <tr><td>Unrolled length L</td><td>3.31 mm</td><td>4.9 mm</td></tr>
+  <tr><td>Width w</td><td>1.40 mm</td><td>1.7 mm</td></tr>
+  <tr><td>Thickness t</td><td>0.18&ndash;0.20 mm</td><td>0.185 mm</td></tr>
+  <tr><td>Curl diameter (side view, mid-stroke)</td><td>about 1.47 mm</td><td>&ndash;</td></tr>
+  <tr><td>Dish tilt</td><td>2.2&deg; along the rolling line, 0.9&deg; across</td><td>assumed level</td></tr></table>
+  <p class="note">From L and the curl diameter, the rest curl is about 257&deg;; the simulator now uses these measured values.</p>
 </section>
 
 <section id="comparison">
@@ -342,14 +406,26 @@ h2::after{width:140px}
   <figure><img src="data/figures/autoroll_learning_curve.png" alt="Closed-loop rolling error across runs as the controller learns" loading="lazy"><figcaption>Closed-loop distance control: first-shot error and final error over 14 runs of ±10 mm targets (both sessions; the learner was regularised after run 6). <span class="pill exp">Experimentation</span></figcaption></figure>
   <h3>Likely causes of the differences</h3>
   <ul class="tight">
-    <li><b>Up/down asymmetry.</b> We measured 4.7 mm per turn UP and 5.9 DOWN, while the model gives 5.26 and 4.92. The model does not explain the asymmetry. A slightly tilted dish is a suspect, but we have not yet checked it with a level.</li>
-    <li><b>Robot length.</b> The model uses L = 4.9 mm. A side photo suggests about 3.6 mm, which would make the model under-predict by about 12 %. Caliper measurements are pending.</li>
+    <li><b>Up/down asymmetry.</b> We measured 4.7 mm per turn UP and 5.9 DOWN, while the model gives 5.26 and 4.92. The model does not explain the asymmetry. The dish was measured on 6 Dec at 2.2&deg; tilt along the rolling line, but in the model that changes the distance by only about 0.1 %, and the magnet turns at the same speed both ways, so the asymmetry more likely comes from the strip itself (its magnetisation profile is taken from Hu et al., not measured).</li>
+    <li><b>Robot length.</b> The first comparison used L = 4.9 mm. Calipers on 6 Dec gave 3.31 mm; with the measured strip the model under-predicts by 2&ndash;10 % (table above).</li>
     <li><b>Field strength.</b> Measured Hall peaks are about 25 % below an ideal N52 cube. We use a lower Br in the model; at this depth rolling distance is insensitive to it.</li>
     <li><b>Range of validity.</b> We compared only one depth and one speed range.</li>
   </ul>
   <h3>Proposed improvements</h3>
-  <ul class="tight"><li>Measure the robot with calipers and update L in the model.</li><li>Level the dish and re-measure UP and DOWN.</li><li>Repeat the comparison at other pitch speeds (and later other depths).</li></ul>
-  <div class="tbox"><b>To be added <span class="pill todo">bench session 12/6</span></b><br>Comparison of simulation and experiment at 50 %, 75 % and 100 % pitch speed, and steered-curve results.</div>
+  <ul class="tight"><li>Done on 6 Dec: calipered the robot and updated the model; measured the dish tilt; compared at three magnet speeds.</li><li>Measure the strip's magnetisation profile, the likely source of the UP/DOWN difference.</li><li>Repeat the comparison at other magnet depths.</li></ul>
+  <h3>Simulation versus experiment at three conditions (6 Dec)</h3>
+  <p>The simulator was run with the calipered strip (L 3.31 mm, w 1.40 mm, curl 257&deg;), the magnet 38.48 mm below, B<sub>r</sub> 1.10 T and a level dish, averaged over 6 magnet turns at each measured magnet speed. Nothing was fitted to these distances.</p>
+  <table><tr><th>Magnet speed</th><th>Rig UP (mm/turn)</th><th>Sim UP</th><th>Error</th><th>Rig DOWN</th><th>Sim DOWN</th><th>Error</th></tr>
+  <tr><td>0.305 rev/s (25 %)</td><td>4.81</td><td>4.38</td><td>&minus;8.9 %</td><td>4.94</td><td>4.44</td><td>&minus;10.2 %</td></tr>
+  <tr><td>0.482 rev/s (35 %)</td><td>4.85</td><td>4.51</td><td>&minus;7.0 %</td><td>4.88</td><td>4.43</td><td>&minus;9.1 %</td></tr>
+  <tr><td>0.754 rev/s (50 %)</td><td>4.51</td><td>4.41</td><td>&minus;2.3 %</td><td>4.81</td><td>4.37</td><td>&minus;9.2 %</td></tr></table>
+  <figure><img src="data/bench_20261206/figures/sim_vs_measured_mm_per_turn.png" alt="Rolling distance per magnet turn against magnet speed: experiment, simulator with the measured strip, and simulator with the old strip size" loading="lazy"><figcaption>Distance per magnet turn at the three conditions. The simulator with the measured strip (blue) is 2&ndash;10 % below the rig (black); with the old 4.9 mm, 340&deg; strip (red) it was above it. Both rig and simulator are flat with speed. <span class="pill sim">Simulation</span><span class="pill exp">Experimentation</span></figcaption></figure>
+  <h3>Steered curves and sheet shape (6 Dec)</h3>
+  <ul class="tight">
+    <li><b>Steered run replayed.</b> The logged commands of the 18 moves (two curves and the 5 mm square) were replayed in the simulator. UP moves match to &minus;1.3 % on average; DOWN moves are 17 % short, the same DOWN-only shortfall seen on 5 Dec. Heading error is 13.8&deg; rms, larger than on 5 Dec because these moves turn while they roll and start near the magnet axis, where yaw also drags the strip around the axis.</li>
+    <li><b>Side-view shape.</b> The same 8-step magnet sequence was run on the simulator and measured with the same ring-fitting code. Ring radius: rig 0.68&ndash;0.83 mm, simulator 0.70&ndash;0.78 mm (rms difference 6 %). Curl as the camera reads it: rig 304&deg;, simulator 296&deg; on average.</li>
+  </ul>
+  <figure><img src="data/bench_20261206/figures/side_shape_sim_vs_rig.png" alt="Side-view curl, ring radius and body rotation at each magnet step, rig against simulator" loading="lazy"><figcaption>Side-view shape at each held magnet step: curl, ring radius and body rotation, rig against simulator. <span class="pill sim">Simulation</span><span class="pill exp">Experimentation</span></figcaption></figure>
 </section>
 
 <section id="team">

@@ -337,15 +337,18 @@ async function loadPreset(id) {
            schedule: cur.schedule, autopilot: cur.autopilot });
   }
   setPaused(false);
+  syncSimple();
+  for (const b of document.querySelectorAll('#quick button')) b.classList.toggle('on', b.dataset.preset === cur.id);
   setView(cur.view || 'dish');
   $('yaw').value = cur.replay ? replayData.rows[0][5] : (cur.yaw || 0); $('yawOut').value = $('yaw').value;
 }
-presetSel.onchange = () => { const p = PRESETS.find(q => q.id === presetSel.value); if (p && p.stepH) $('stepH').value = p.stepH; loadPreset(presetSel.value); presetSel.blur(); };
+const pickPreset = (id) => { const p = PRESETS.find(q => q.id === id); if (p && p.stepH) $('stepH').value = p.stepH; loadPreset(id); };
+presetSel.onchange = () => { pickPreset(presetSel.value); presetSel.blur(); };
 $('btnReset').onclick = () => loadPreset(cur.id);
 $('stepH').onchange = () => { $('stepH').value = Math.min(5, Math.max(0.1, parseFloat($('stepH').value) || 1.9)); loadPreset(cur.id); };
 $('reanchor').onchange = () => cur && cur.replay && loadPreset(cur.id);
 function setPaused(on) {
-  paused = on; send({ cmd: 'pause', on }); $('btnPause').textContent = on ? 'Play' : 'Pause';
+  paused = on; send({ cmd: 'pause', on }); $('btnPause').textContent = $('sPause').textContent = on ? 'Play' : 'Pause';
   const v = $('realVideo'); if (on) v.pause();
 }
 $('btnPause').onclick = () => { if (replayEnded) loadPreset(cur.id); else setPaused(!paused); };
@@ -377,6 +380,48 @@ bindHold('padDown', () => pitch(-1), () => pitch(0));
 bindHold('padLeft', () => yawHold(-1), () => yawHold(0));
 bindHold('padRight', () => yawHold(1), () => yawHold(0));
 $('padStop').onclick = () => { pitch(0); yawHold(0); };
+
+// ------------------------------------------------------------------ simple mode (demo cards, pad, three sliders)
+function setMode(simple) {
+  document.body.classList.toggle('simple', simple);
+  $('modeSimple').classList.toggle('on', simple); $('modeAdv').classList.toggle('on', !simple);
+  $('modeSimple').setAttribute('aria-pressed', simple); $('modeAdv').setAttribute('aria-pressed', !simple);
+  try { localStorage.setItem('simMode', simple ? 'simple' : 'adv'); } catch (e) { /* storage blocked */ }
+  if (last) readouts(last);
+}
+$('modeSimple').onclick = () => setMode(true);
+$('modeAdv').onclick = () => setMode(false);
+setMode((() => { try { return localStorage.getItem('simMode') !== 'adv'; } catch (e) { return true; } })());
+for (const b of document.querySelectorAll('#quick button')) b.onclick = () => pickPreset(b.dataset.preset);
+$('sPause').onclick = () => $('btnPause').click();
+$('sReset').onclick = () => loadPreset(cur.id);
+for (const b of document.querySelectorAll('#sPad [data-hold]')) b.id = 'sPad_' + b.dataset.hold;
+bindHold('sPad_up', () => pitch(1), () => pitch(0));
+bindHold('sPad_down', () => pitch(-1), () => pitch(0));
+bindHold('sPad_left', () => yawHold(-1), () => yawHold(0));
+bindHold('sPad_right', () => yawHold(1), () => yawHold(0));
+$('sPad_stop').onclick = () => { pitch(0); yawHold(0); };
+// each slider writes the matching full-mode input(s) and fires their change handler, so both modes stay in step
+const SLIDERS = [
+  { el: 'sSpeed', out: 'sSpeedOut', ids: ['speed_up', 'speed_down'], fmt: v => `${v.toFixed(2)} rev/s` },
+  { el: 'sDepth', out: 'sDepthOut', ids: ['depth_mm'], fmt: v => `${v.toFixed(1)} mm` },
+  { el: 'sLen', out: 'sLenOut', ids: ['L_mm'], fmt: v => `${v.toFixed(2)} mm` },
+];
+function syncSimple() {
+  for (const s of SLIDERS) {
+    const v = s.ids.reduce((a, id) => a + parseFloat($(id).value), 0) / s.ids.length;
+    $(s.el).value = v; $(s.out).value = s.fmt(v);
+  }
+}
+function setInputs(vals) {
+  for (const [id, v] of Object.entries(vals)) { $(id).value = v; $(id).dispatchEvent(new Event('change')); }
+  syncSimple();
+}
+for (const s of SLIDERS) {
+  $(s.el).oninput = () => { $(s.out).value = s.fmt(parseFloat($(s.el).value)); };
+  $(s.el).onchange = () => setInputs(Object.fromEntries(s.ids.map(id => [id, parseFloat($(s.el).value)])));
+}
+$('sDefaults').onclick = () => setInputs({ speed_up: BASE.speed_up, speed_down: BASE.speed_down, depth_mm: BASE.depth_mm, L_mm: BASE.L_mm });
 $('yaw').oninput = () => { $('yawOut').value = $('yaw').value; manual(); send({ cmd: 'yaw', yaw: parseFloat($('yaw').value) }); };
 const keyMap = { ArrowUp: ['p', 1], ArrowDown: ['p', -1], ArrowLeft: ['y', -1], ArrowRight: ['y', 1] };
 const held = new Set();
@@ -433,29 +478,31 @@ function readouts(f) {
     ['h', 'Gimbal'],
     ['Time', `${fmt(f.t, 2)} s`],
     ['Pitch', f.omega_rev > 0 ? `UP ${fmt(f.omega_rev)} rev/s` : f.omega_rev < 0 ? `DOWN ${fmt(-f.omega_rev)} rev/s` : 'stopped'],
-    ['Magnet turns', fmt(f.alpha / (2 * Math.PI), 2)],
+    ['Magnet turns', fmt(f.alpha / (2 * Math.PI), 2), 'a'],
     ['Yaw command', `${fmt(f.yaw, 1)}°`],
-    ['Rolling plane heading', `${fmt(((f.plane % 360) + 540) % 360 - 180, 1)}°`],
+    ['Rolling plane heading', `${fmt(((f.plane % 360) + 540) % 360 - 180, 1)}°`, 'a'],
     ['h', 'Robot'],
     ['Position x, y', `${fmt(c[0])}, ${fmt(c[1])} mm`],
-    ['Height of centre', `${fmt(c[2])} mm`],
-    ['Heading of motion', Number.isFinite(motionHead) ? `${fmt(motionHead, 0)}°` : '–'],
+    ['Height of centre', `${fmt(c[2])} mm`, 'a'],
+    ['Heading of motion', Number.isFinite(motionHead) ? `${fmt(motionHead, 0)}°` : '–', 'a'],
     ['h', 'Last 2 s'],
-    ['Speed', `${fmt(st.speed_mm_s)} mm/s`],
-    ['Distance per magnet turn', `${fmt(st.mm_per_turn)} mm`],
-    ['Slip at contact', Number.isFinite(st.slip_ratio) && st.disp_mm > 0.3 ? `${fmt(100 * st.slip_ratio, 1)} %` : '–'],
-    ['Body revolutions', fmt(st.body_rev, 2)],
+    ['Speed', `${fmt(st.speed_mm_s)} mm/s`, 'b'],
+    ['Distance per magnet turn', `${fmt(st.mm_per_turn)} mm`, 'b'],
+    ['Slip at contact', Number.isFinite(st.slip_ratio) && st.disp_mm > 0.3 ? `${fmt(100 * st.slip_ratio, 1)} %` : '–', 'a'],
+    ['Body revolutions', fmt(st.body_rev, 2), 'a'],
     ['Rig measured (5 Dec, EXPERIMENT)', '4.7 UP / 5.9 DOWN mm/turn'],
     ...(obstH ? [['h', 'Obstacle'], ['Step height h', `${fmt(obstH, 2)} mm`], ['Sheet thickness t', `${fmt(f.params.h_um * 1e-3, 3)} mm`], ['h / t', `${fmt(obstH / (f.params.h_um * 1e-3), 1)}`],
       ['Robot past the step', c[0] > obstX1 && c[2] < 1.2 ? 'yes' : 'not yet']] : []),
-    ['h', 'Field'],
-    ['|B| at the robot', `${fmt(B, 1)} mT`],
-    ['Sideways pull to axis', `${fmt(Math.abs(f.Fy) * 1e6, 1)} µN`],
-    ['h', 'Solver'],
-    ['Time step', `${fmt(f.dt * 1e6, 1)} µs`],
-    ['Speed vs real time', `${fmt(f.rtf, 2)}×`],
+    ['h', 'Field', 'a'],
+    ['|B| at the robot', `${fmt(B, 1)} mT`, 'a'],
+    ['Sideways pull to axis', `${fmt(Math.abs(f.Fy) * 1e6, 1)} µN`, 'a'],
+    ['h', 'Solver', 'a'],
+    ['Time step', `${fmt(f.dt * 1e6, 1)} µs`, 'a'],
+    ['Speed vs real time', `${fmt(f.rtf, 2)}×`, 'a'],
   ];
-  $('ro').innerHTML = rows.map(r => r[0] === 'h' ? `<tr class="h"><td colspan="2">${r[1]}</td></tr>` : `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+  const simple = document.body.classList.contains('simple');
+  $('ro').innerHTML = rows.filter(r => !(simple && r[2] === 'a'))
+    .map(r => r[0] === 'h' ? `<tr class="h"><td colspan="2">${r[1]}</td></tr>` : `<tr${r[2] === 'b' ? ' class="big"' : ''}><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
   if (document.activeElement !== $('yaw')) { $('yaw').value = Math.round(f.yaw); $('yawOut').value = Math.round(f.yaw); }
   $('hud').textContent = `${cur ? cur.name : ''}  |  t = ${fmt(f.t, 2)} s${paused ? '  (paused)' : ''}`;
   if (f.replay && replayData) {

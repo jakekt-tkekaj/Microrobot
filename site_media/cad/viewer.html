@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testbed CAD with dimensions</title>
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+} }
+</script>
+<style>
+  html, body { margin: 0; height: 100%; background: #14111b; color: #e5e3df; font: 13px/1.4 Arial, Helvetica, sans-serif; overflow: hidden; }
+  #view { position: absolute; inset: 0; }
+  .bar { position: absolute; left: 10px; top: 10px; display: flex; gap: 6px; flex-wrap: wrap; z-index: 2; }
+  .bar button { font: inherit; color: #e5e3df; background: rgba(32,28,42,.9); border: 1px solid #383244; border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+  .bar button.on { background: #6cbca8; border-color: #6cbca8; color: #14111b; font-weight: 700; }
+  .hint { position: absolute; right: 10px; bottom: 8px; color: #a9a5b0; font-size: 12px; z-index: 2; pointer-events: none; }
+  .dim { color: #fff; background: rgba(20,17,27,.85); border: 1px solid #6cbca8; border-radius: 4px; padding: 1px 6px; font-size: 12px; font-weight: 700; white-space: nowrap; pointer-events: none; }
+  .dim.part { border-color: #f2c14e; }
+  #msg { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #a9a5b0; }
+</style>
+</head>
+<body>
+<div id="view"></div>
+<div class="bar">
+  <button id="bDims" class="on">Dimensions</button>
+  <button id="bGlass" class="on">See-through base</button>
+  <button data-v="iso">Iso</button>
+  <button data-v="front">Front</button>
+  <button data-v="side">Side</button>
+  <button data-v="top">Top</button>
+</div>
+<div class="hint">Drag to rotate · scroll to zoom · right-drag to pan · all dimensions in mm</div>
+<div id="msg">Loading CAD&hellip;</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+// CAD frame (Onshape export): z up, millimetres after scaling. Values below are measured from the model's geometry.
+THREE.Object3D.DEFAULT_UP.set(0, 0, 1);
+const host = document.getElementById('view');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+host.append(renderer.domElement);
+const labels = new CSS2DRenderer();
+labels.domElement.style.cssText = 'position:absolute;inset:0;pointer-events:none';
+host.append(labels.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x14111b);
+scene.add(new THREE.HemisphereLight(0xeef2ff, 0x2a2630, 1.7));
+const sun = new THREE.DirectionalLight(0xffffff, 1.5); sun.position.set(200, -250, 400); scene.add(sun);
+const fill = new THREE.DirectionalLight(0xffffff, 0.5); fill.position.set(-300, 200, -100); scene.add(fill);
+
+const camera = new THREE.PerspectiveCamera(35, 1, 1, 5000);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+const CENTER = new THREE.Vector3(0, 0, 40);
+const VIEWS = { iso: [340, -410, 250], front: [0, -520, 0], side: [520, 0, 0], top: [0, -0.01, 560] };
+function setView(v) {
+  const p = VIEWS[v]; camera.position.set(CENTER.x + p[0], CENTER.y + p[1], CENTER.z + p[2]);
+  controls.target.copy(CENTER); controls.update();
+  for (const b of document.querySelectorAll('[data-v]')) b.classList.toggle('on', b.dataset.v === v);
+}
+for (const b of document.querySelectorAll('[data-v]')) b.onclick = () => setView(b.dataset.v);
+setView('iso');
+
+// dimension line with end ticks and a label at its middle
+const dims = new THREE.Group(); scene.add(dims);
+function dim(a, b, text, tickDir, part = false) {
+  const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), T = new THREE.Vector3(...tickDir).multiplyScalar(4);
+  const col = part ? 0xf2c14e : 0x6cbca8;
+  const pts = [A, B, A.clone().add(T), A.clone().sub(T), B.clone().add(T), B.clone().sub(T)];
+  const g = new THREE.BufferGeometry().setFromPoints(pts);
+  g.setIndex([0, 1, 2, 3, 4, 5]);
+  const line = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: col, depthTest: false }));
+  line.renderOrder = 10; dims.add(line);
+  const el = document.createElement('div'); el.className = 'dim' + (part ? ' part' : ''); el.textContent = text;
+  const lab = new CSS2DObject(el); lab.position.copy(A).add(B).multiplyScalar(0.5); dims.add(lab);
+}
+// whole testbed (round base, platform, camera mast): base Ø196, 207 tall to the top camera
+dim([-98, -125, -63.3], [98, -125, -63.3], 'base Ø 196', [0, 1, 0]);
+dim([-150, -40, -63.3], [-150, -40, 143.6], '207 tall (to top camera)', [0, 1, 0]);
+dim([-118, -40, -63.3], [-118, -40, 46.6], 'base 110', [0, 1, 0]);
+// parts that set the physics: dish, magnet cube, magnet depth below the dish floor, camera height
+dim([-29.8, -32, 82], [29.8, -32, 82], 'dish Ø 59.5 × 15.2', [0, 0, 1], true);
+dim([-9.5, -40, 26.8], [9.5, -40, 26.8], 'cube 19.05', [0, 0, 1], true);
+dim([40, 0, 26.8], [40, 0, 65.3], 'magnet centre → dish floor 38.5', [1, 0, 0], true);
+dim([0, 40, 65.3], [0, 40, 115.8], 'dish floor → camera 50.5', [0, 1, 0], true);
+
+const glassParts = ['Base', 'Part 1'];
+function setGlass(m, on) { m.transparent = on; m.opacity = on ? 0.22 : 1; m.depthWrite = !on; m.needsUpdate = true; }
+const glassMats = [];
+new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load('testbed_assembly.glb', (g) => {
+  const s = g.scene; s.scale.setScalar(1000);
+  s.traverse((o) => {
+    if (!o.isMesh) return;
+    o.material = o.material.clone(); o.material.side = THREE.DoubleSide;
+    let p = o; while (p && !glassParts.includes(p.name)) p = p.parent;
+    if (p) { glassMats.push(o.material); setGlass(o.material, true); }
+  });
+  scene.add(s);
+  document.getElementById('msg').remove();
+}, undefined, (e) => { document.getElementById('msg').textContent = 'The CAD model could not load (' + (e.message || e) + ').'; });
+
+const bDims = document.getElementById('bDims'), bGlass = document.getElementById('bGlass');
+bDims.onclick = () => { dims.visible = !dims.visible; bDims.classList.toggle('on', dims.visible); };
+bGlass.onclick = () => {
+  const on = !bGlass.classList.contains('on'); bGlass.classList.toggle('on', on);
+  for (const m of glassMats) setGlass(m, on);
+};
+
+function resize() {
+  const w = host.clientWidth, h = host.clientHeight;
+  renderer.setSize(w, h); labels.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); labels.render(scene, camera); });
+</script>
+</body>
+</html>
