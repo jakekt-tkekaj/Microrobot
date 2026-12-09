@@ -1,6 +1,6 @@
 {
  "url": "http://localhost:8491/ME491Website.html",
- "at": "2026-12-08T08:19:47.341Z",
+ "at": "2026-12-08T08:41:03.477Z",
  "allow": [],
  "viewports": [
   {
@@ -23,9 +23,9 @@
     0.71
    ],
    "motion": {
-    "elements": 64,
+    "elements": 71,
     "css": 4,
-    "transitions": 60,
+    "transitions": 67,
     "scripted": 0,
     "videos": 8,
     "playingVideos": 0
@@ -39,7 +39,7 @@
      "height": 27029,
      "screens": 30,
      "words": 4468,
-     "img": 24,
+     "img": 25,
      "video": 8,
      "canvas": 3,
      "svg": 4,
@@ -1174,7 +1174,7 @@
     "heroMedia": [
      {
       "type": "svg",
-      "ratio": 0.61
+      "ratio": 0.6
      },
      {
       "type": "canvas",
@@ -1234,7 +1234,7 @@
      "height": 33426,
      "screens": 32.6,
      "words": 4583,
-     "img": 24,
+     "img": 25,
      "video": 8,
      "canvas": 3,
      "svg": 4,
@@ -2223,7 +2223,7 @@
       },
       {
        "color": "#f6e3da",
-       "share": 0.03
+       "share": 0.02
       }
      ],
      "button": {
@@ -2290,7 +2290,7 @@
     "heroMedia": [
      {
       "type": "svg",
-      "ratio": 0.73
+      "ratio": 0.72
      },
      {
       "type": "canvas",
@@ -2350,7 +2350,7 @@
      "height": 39349,
      "screens": 46.6,
      "words": 4524,
-     "img": 24,
+     "img": 25,
      "video": 8,
      "canvas": 3,
      "svg": 4,
@@ -3519,7 +3519,7 @@
     "heroMedia": [
      {
       "type": "svg",
-      "ratio": 0.55
+      "ratio": 0.71
      },
      {
       "type": "canvas",
