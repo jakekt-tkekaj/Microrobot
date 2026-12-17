@@ -59,10 +59,10 @@ Test plan and presentation outline (Claude Doc): https://claude.ai/artifact/4cFb
    - Learned: **UP 3.21 mm/s = 4.7 mm per magnet turn; DOWN 4.23 mm/s = 5.9 mm per turn.**
    - Files: `data/figures/autoroll_learning_curve.png`, `data/videos/experiment/autoroll_20261205_172459.mp4`.
 2. **Simulator vs experiment, rolling distance per magnet turn.**
-   - Setup: real depth 38.48 mm; strip curled to about Ø1.66 mm (camera footprint), so about 4.9 mm unrolled length.
-   - Simulator: **5.09 mm/turn, 0.5% slip.** Measured: **5.31 mm/turn.** The error is about −4%.
-   - Field strength (Br 1.10 vs 1.45 T) does not change this at 38 mm. At 25 mm depth the simulator predicts 16% slip.
-   - File: `data/figures/sim_vs_real_mm_per_turn.png`.
+   - Setup: real depth 38.48 mm; caliper-measured strip (L 3.31 mm, w 1.40 mm, h 190 µm, curl 257°).
+   - Simulator: **4.38 mm/turn, 0.5% slip.** Measured: **5.31 mm/turn.** The error is about −18% (UP −7%, DOWN −26%). The earlier −4% used an inferred 4.9 mm strip length.
+   - At 25 mm depth the simulator predicts 33–36% slip. Field strength (Br 1.10 vs 1.45 T) made no difference at 38 mm with the old strip values; not re-checked with the measured ones.
+   - File: `data/figures/sim_vs_real_mm_per_turn.png`, made by `simulator_python/compare_5dec.py`.
 3. **Steering map** (`vision/auto_curve.py`).
    - UP rolling heading = 86° − 1.05 × yaw (camera frame, deg), rms 4°, over yaw −90…+90°. DOWN is +180°.
    - Predicted turning radius while rolling and yawing together: about 3.9 mm.

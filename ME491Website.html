@@ -1000,7 +1000,7 @@ html.js .shut.in > img,html.js .shut.in > video{transform:none}
     </div>
     <div class="marks">
       <div class="m rv"><span class="big">8 of 8</span><p>closed-loop runs in session 2 finished within ±1&nbsp;mm of a ±10&nbsp;mm target.</p></div>
-      <div class="m rv" style="--d:1"><span class="big">−0.8 %</span><p>mean distance error when the simulator replays 24 real closed-loop moves (8.5&nbsp;% mean |error|).</p></div>
+      <div class="m rv" style="--d:1"><span class="big">−12.5 %</span><p>mean distance error when the simulator replays 9 real closed-loop moves from 5 Dec (UP −5.5&nbsp;%, DOWN −21.2&nbsp;%).</p></div>
       <div class="m rv"><span class="big">4.4°</span><p>rms scatter of rolling heading about the fit heading = 86° − 1.05 × yaw.</p></div>
       <div class="m rv" style="--d:1"><span class="big">2–10 %</span><p>the simulator sits below the rig at all three magnet speeds (6 Dec, measured strip).</p></div>
       <div class="m rv" style="--d:2"><span class="big">0.69 mm</span><p>worst corner error on the 5&nbsp;mm waypoint square around the magnet axis.</p></div>
@@ -1021,10 +1021,10 @@ html.js .shut.in > img,html.js .shut.in > video{transform:none}
     <div class="sub cols r">
       <div>
         <h3 class="rv">Replay of 24 real moves</h3>
-        <p class="rv">We fed the commanded motion of 24 recorded moves into the simulator, with nothing fitted to the distances.</p>
+        <p class="rv">We fed the commanded motion of 24 recorded moves into the simulator, with the calipered strip and nothing fitted to the distances. UP moves come out 4–6&nbsp;% short and DOWN moves 21–28&nbsp;% short; the model does not explain the extra DOWN travel.</p>
         <div class="tbl rv"><table><tr><th>Data set</th><th>Mean distance error</th><th>Mean |error|</th><th>Heading rms</th><th>End-point error</th></tr>
-        <tr><td data-l="Data set">Steering map</td><td data-l="Mean distance error">−2.7&nbsp;%</td><td data-l="Mean |error|">10.8&nbsp;%</td><td data-l="Heading rms">3.9°</td><td data-l="End-point error">0.63&nbsp;mm</td></tr>
-        <tr><td data-l="Data set">Closed loop</td><td data-l="Mean distance error">−0.8&nbsp;%</td><td data-l="Mean |error|">8.5&nbsp;%</td><td data-l="Heading rms">3.3°</td><td data-l="End-point error">0.82&nbsp;mm</td></tr></table></div>
+        <tr><td data-l="Data set">Steering map (15 moves)</td><td data-l="Mean distance error">−15.5&nbsp;%</td><td data-l="Mean |error|">16.7&nbsp;%</td><td data-l="Heading rms">3.9°</td><td data-l="End-point error">0.95&nbsp;mm</td></tr>
+        <tr><td data-l="Data set">Closed loop (9 moves)</td><td data-l="Mean distance error">−12.5&nbsp;%</td><td data-l="Mean |error|">12.5&nbsp;%</td><td data-l="Heading rms">3.3°</td><td data-l="End-point error">1.28&nbsp;mm</td></tr></table></div>
       </div>
       <div class="trio" style="grid-template-columns:1fr 1fr;margin-top:0">
         <figure class="rv"><div class="plate"><img width="900" height="600" src="data/figures/steering_map.png" alt="Measured rolling heading versus commanded yaw with a linear fit" loading="lazy"></div><figcaption>Rolling heading follows commanded yaw: heading = 86° − 1.05 × yaw, rms 4.4°. <span class="pill">Experiment</span></figcaption></figure>
@@ -1035,7 +1035,7 @@ html.js .shut.in > img,html.js .shut.in > video{transform:none}
     <div class="sub cols">
       <div>
         <h3 class="rv">One condition (5 Dec)</h3>
-        <p class="rv">At 38.5&nbsp;mm depth and 0.68–0.72&nbsp;rev/s, the simulator predicts about 5.09&nbsp;mm of rolling per magnet turn (5.26 UP, 4.92 DOWN). We measured a mean of 5.31&nbsp;mm per turn, so the simulation is about 4&nbsp;% low on average.</p>
+        <p class="rv">At 38.5&nbsp;mm depth and 0.68–0.72&nbsp;rev/s, the simulator with the calipered strip predicts about 4.38&nbsp;mm of rolling per magnet turn (4.39 UP, 4.36 DOWN). We measured a mean of 5.31&nbsp;mm per turn (4.73 UP, 5.89 DOWN), so the simulation is about 18&nbsp;% low on average: 7&nbsp;% low for UP and 26&nbsp;% low for DOWN. The measured DOWN distance is longer than the ring’s circumference (about 4.6&nbsp;mm), so pure rolling cannot explain it.</p>
         <h3 class="rv" style="margin-top:1.3em">Steered curves and sheet shape (6 Dec)</h3>
         <ul class="c">
           <li><b>Steered run replayed.</b> The logged commands of the 18 moves (two curves and the 5&nbsp;mm square) were replayed in the simulator. UP moves match to &minus;1.3&nbsp;% on average; DOWN moves are 17&nbsp;% short, the same DOWN-only shortfall seen on 5 Dec. Heading error is 13.8&deg; rms, larger than on 5 Dec because these moves turn while they roll and start near the magnet axis, where yaw also drags the strip around the axis.</li>
@@ -1043,7 +1043,7 @@ html.js .shut.in > img,html.js .shut.in > video{transform:none}
         </ul>
       </div>
       <div>
-        <figure class="rv"><div class="plate"><img width="1125" height="570" src="data/figures/sim_vs_real_mm_per_turn.png" alt="Bar chart of rolled distance per magnet turn, simulation versus measurement" loading="lazy"></div><figcaption>Distance rolled per magnet turn, simulation against measurement (5 Dec). <span class="pill sim">Simulation</span><span class="pill">Experiment</span></figcaption></figure>
+        <figure class="rv"><div class="plate"><img width="1125" height="570" src="data/figures/sim_vs_real_mm_per_turn.png" alt="Bar chart of rolled distance per magnet turn, simulation versus measurement" loading="lazy"></div><figcaption>Distance rolled per magnet turn, simulation with the calipered strip against measurement (5 Dec). <span class="pill sim">Simulation</span><span class="pill">Experiment</span></figcaption></figure>
         <figure class="rv" style="margin-top:28px"><div class="plate"><img width="1950" height="600" src="data/bench_20261206/figures/side_shape_sim_vs_rig.png" alt="Side-view curl, ring radius and body rotation at each magnet step, rig against simulator" loading="lazy"></div><figcaption>Side-view shape at each held magnet step: curl, ring radius and body rotation, rig against simulator. <span class="pill sim">Simulation</span><span class="pill">Experiment</span></figcaption></figure>
       </div>
     </div>

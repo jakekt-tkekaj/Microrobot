@@ -3,8 +3,10 @@
 Closed-loop "roll to a distance" controller for the magnetic strip (pitch axis only).
 
 The camera (top view, same tracker and calibration as strip_tracker.py) measures the strip; the
-controller holds the pitch key (UP/DOWN, the same "LRUD" serial protocol as gimbal_control.py) until
-the strip has rolled the requested distance along a straight line, then corrects with short pulses.
+controller holds the pitch key (UP/DOWN, the same "LRUD" serial protocol as gimbal_control.py) for a time
+computed from the learned speed model, waits for the strip to settle, measures how far it rolled, then
+corrects with short timed pulses until the error is within --tol. The feedback acts between holds, not
+during them: while a key is held the camera only tracks the strip and triggers the safety stops.
 Yaw is never commanded.
 
 Learning: every key hold is a sample (direction, hold time T, distance rolled d, including the coast
